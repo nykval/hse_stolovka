@@ -1,0 +1,1 @@
+ALTER TABLE `orders` ADD `campus_id` text DEFAULT 'myasn20' NOT NULL;
