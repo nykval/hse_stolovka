@@ -174,5 +174,6 @@
   .chef-board, .chef-lockers { grid-template-columns: 1fr; gap: 12px; }
   .chef-column { padding: 14px; }
   .chef-cell-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .chef-lockers:has(.chef-cell[aria-current]) .chef-cell-detail { grid-row: 1; }
   .chef-cell { min-height: 54px; padding: 4px 8px; }
 }
