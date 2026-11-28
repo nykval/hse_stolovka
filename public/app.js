@@ -45,6 +45,8 @@
   const dialog = $("dialog"),
     content = $("#sheet-content"),
     search = $("#search");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const scrollBehavior = () => reducedMotion.matches ? "instant" : "smooth";
   const categoryNames = {
     ...labels,
     all: "Все блюда",
@@ -65,8 +67,27 @@
       /* Session state still works. */
     }
   }
-  const savedDate = read("day", dateForMenu(menu));
-  let day = menu.days.find((d) => d.date === savedDate) || menu.days[0];
+  const defaultDate = dateForMenu(menu);
+  const daysByDate = new Map(menu.days.map((d) => [d.date, d]));
+  const calendarDate = (date) => new Date(date + "T12:00:00Z");
+  function offsetDate(date, offset) {
+    const result = calendarDate(date);
+    result.setUTCDate(result.getUTCDate() + offset);
+    return result.toISOString().slice(0, 10);
+  }
+  function dayForDate(date) {
+    return daysByDate.get(date) ?? { date, items: [], sets: [] };
+  }
+  function restoreDate() {
+    const date = read("day", defaultDate);
+    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date))
+      return defaultDate;
+    const weekday = calendarDate(date).getUTCDay();
+    return weekday >= 1 && weekday <= 6 && offsetDate(date, 0) === date
+      ? date
+      : defaultDate;
+  }
+  let day = dayForDate(restoreDate());
   let campus = findCampus(read("campus", defaultCampus.id)) || defaultCampus;
   const campusKey = (name, place = campus) =>
     place.id === defaultCampus.id ? name : name + "-" + place.id;
@@ -122,7 +143,7 @@
     return serverReady;
   }
   if (!orders.local) prepareSession().catch(() => {});
-  const lines = () => carts[day.date];
+  const lines = () => carts[day.date] ?? [];
   const details = () =>
     lines()
       .map((l) => describeLine(day, l))
@@ -158,7 +179,15 @@
     } else if (qty && describeLine(day, { ...line, qty }))
       lines().push({ ...line, qty });
     write(campusKey("carts"), carts);
-    renderMenu();
+    renderWeek();
+    updateCartCount(true);
+    const menuButton = $("#results").querySelector(
+      '[data-action="plus"][data-key="' + CSS.escape(id) + '"]',
+    );
+    if (menuButton) {
+      const control = menuButton.closest(".stepper") || menuButton;
+      control.outerHTML = stepper(id, dish(line.id).name, qty);
+    }
     if (panel === "cart") renderCart();
     if (panel === "dish") renderDish();
   }
@@ -169,8 +198,8 @@
       qty = lines().find((l) => l.id === d.id)?.qty || 0;
     return `<article class="dish-card${photos[d.id] ? "" : " compact-card"}">
       ${photos[d.id] ? `<button class="photo-button" data-action="dish" data-id="${id}" aria-label="Подробнее: ${name}"><img loading="${index < 4 ? "eager" : "lazy"}" src="${esc(picture(d.id))}" alt="${name}"></button>` : ""}
-      <button class="heart-button${favorite ? " saved" : ""}" data-action="favorite" data-id="${id}" aria-pressed="${favorite}" aria-label="${favorite ? "Убрать из избранного" : "В избранное"}: ${name}">${icon("heart", 18)}</button>
-      <div class="dish-info"><button class="dish-name" data-action="dish" data-id="${id}"><span class="dish-meta">${esc(labels[d.category])}<i></i>${esc(d.weight)} ${esc(d.unit)}</span><span class="name-text">${name}</span></button>
+      <div class="dish-info"><div class="dish-card-head"><span class="dish-meta">${esc(labels[d.category])}<i></i>${portion(d)}</span><button class="heart-button${favorite ? " saved" : ""}" data-action="favorite" data-id="${id}" aria-pressed="${favorite}" aria-label="${favorite ? "Убрать из избранного" : "В избранное"}: ${name}">${icon("heart", 18)}</button></div>
+      <button class="dish-name" data-action="dish" data-id="${id}"><span class="name-text">${name}</span></button>
       <div class="price-row"><b>${d.price} ₽</b>${stepper(d.id, d.name, qty)}</div></div></article>`;
   }
   function rank(d) {
@@ -187,12 +216,39 @@
     weekday: "short",
     timeZone: "UTC",
   });
-  const menuDate = (d) => new Date(d.date + "T12:00:00Z");
-  $("#week-range").textContent = new Intl.DateTimeFormat("ru-RU", {
+  const weekRange = new Intl.DateTimeFormat("ru-RU", {
     day: "numeric",
     month: "long",
     timeZone: "UTC",
-  }).formatRange(menuDate(menu.days[0]), menuDate(menu.days.at(-1)));
+  });
+  function selectDate(date) {
+    const changed = day.date !== date;
+    day = dayForDate(date);
+    slot = slotForDay();
+    pending = null;
+    write("day", date);
+    if (
+      category !== "favorites" &&
+      category !== "sets" &&
+      !day.items.some((d) => d.category === category && d.price !== null)
+    )
+      category = "all";
+    renderMenu(changed);
+  }
+  function renderWeek() {
+    const monday = offsetDate(day.date, 1 - calendarDate(day.date).getUTCDay());
+    const dates = Array.from({ length: 6 }, (_, i) => offsetDate(monday, i));
+    const range = weekRange.formatRange(calendarDate(monday), calendarDate(dates.at(-1)));
+    const label = $("#week-range");
+    if (label.textContent !== range) label.textContent = range;
+    $(".week-days").innerHTML = dates.map((date) => {
+      const count = carts[date]?.reduce((sum, line) => sum + line.qty, 0) ?? 0;
+      return `<button data-action="date" data-id="${date}" aria-pressed="${date === day.date}" aria-label="${dateText(date, true)}${count ? ", в корзине: " + count : ""}"><span>${shortWeekday.format(calendarDate(date))}</span><b>${date.slice(-2)}</b>${count ? icon("bag", 12) : ""}</button>`;
+    }).join("");
+  }
+  function unavailableMenu() {
+    return `<div class="empty"><span>${icon("calendar", 24)}</span><h3>Меню на ${dateText(day.date)} пока нет</h3><button class="secondary" data-action="available-menu">К доступному меню</button></div>`;
+  }
   function updateNav() {
     const active =
       panel === "receipt" || panel === "history" || panel === "repeat"
@@ -219,7 +275,7 @@
     "green-lobio",
     "ovoshchnoe-ragu-s-kabachkami",
   ]);
-  function renderMenu() {
+  function renderMenu(reveal = false) {
     for (const label of document.querySelectorAll("[data-campus-title]"))
       label.textContent = campus.title;
     for (const button of document.querySelectorAll(".campus-trigger"))
@@ -227,16 +283,13 @@
         "aria-label",
         "Сменить корпус. Сейчас " + campus.title,
       );
-    const notice = $("#campus-notice");
-    notice.hidden = campus.id === defaultCampus.id;
-    notice.querySelector("a").href = campus.source;
-    $(".week-strip").innerHTML = menu.days
-      .map((d) => {
-        const count = carts[d.date].reduce((sum, l) => sum + l.qty, 0);
-        return `<button data-action="date" data-id="${d.date}" aria-pressed="${d.date === day.date}" aria-label="${esc(d.weekday)}, ${dateText(d.date)}${count ? ", в корзине: " + count : ""}"><span>${shortWeekday.format(menuDate(d))}</span><b>${d.date.slice(-2)}</b>${count ? icon("bag", 12) : ""}</button>`;
-      })
-      .join("");
-    $("#set-price").textContent = meal("fix").price + " ₽";
+    renderWeek();
+    const hasMenu = daysByDate.has(day.date);
+    highlights.hidden = !hasMenu;
+    $(".highlight-pager").hidden = !hasMenu;
+    const fix = meal("fix");
+    $(".hero").hidden = !fix;
+    if (fix) $("#set-price").textContent = fix.price + " ₽";
     const pick =
       day.items.find((d) => d.price !== null && dailyPicks.has(d.id)) ||
       day.items.find((d) => d.price !== null);
@@ -269,6 +322,7 @@
       ),
     ];
     if (category === "favorites") cats.unshift(category);
+    $(".categories").hidden = !hasMenu;
     $(".categories").innerHTML = cats
       .map(
         (c) =>
@@ -289,11 +343,14 @@
       )
       .sort((a, b) => rank(a) - rank(b));
     const info = $("#result-info");
-    info.hidden = !query;
+    info.hidden = !query || !hasMenu;
     info.textContent = query
       ? "Поиск по меню · " + dishCount(results.length)
       : "";
-    if (category === "sets")
+    $("#results").classList.toggle("menu-reveal", reveal);
+    if (!hasMenu)
+      $("#results").innerHTML = unavailableMenu();
+    else if (category === "sets")
       $("#results").innerHTML =
         `<div class="set-grid">${day.sets.map(setCard).join("")}</div>`;
     else if (category === "all" && !query) {
@@ -318,12 +375,20 @@
         `<div class="cards">${results.map(card).join("")}</div>`;
     else
       $("#results").innerHTML =
-        `<div class="empty"><span>${icon(category === "favorites" ? "heart" : "search", 24)}</span><h3>${category === "favorites" && !query ? "Пока нет избранных блюд на этот день" : "Блюда не найдены"}</h3><p>${category === "favorites" && !query ? "Нажмите сердечко на карточке блюда." : "Попробуйте другое название или категорию."}</p><button class="secondary" data-action="menu">Все блюда</button></div>`;
+        `<div class="empty"><span>${icon(category === "favorites" ? "heart" : "search", 24)}</span><h3>${category === "favorites" && !query ? "Пока нет избранных блюд на этот день" : "Блюда не найдены"}</h3><p>${category === "favorites" && !query ? "Нажмите сердечко на карточке блюда." : "Попробуйте другое название или категорию."}</p></div>`;
+    updateCartCount();
+  }
+  function updateCartCount(animate = false) {
     const count = lines().reduce((n, l) => n + l.qty, 0);
-    $("#cart-count").textContent = count;
+    for (const badge of [$("#cart-count"), $("#nav-qty")]) {
+      if (badge.textContent === String(count)) continue;
+      const value = document.createElement("span");
+      value.textContent = count;
+      if (animate) value.className = "count-change";
+      badge.replaceChildren(value);
+    }
     $(".cart-button").setAttribute("aria-label", "Корзина, позиций: " + count);
     $("#nav-qty").hidden = !count;
-    $("#nav-qty").textContent = count;
     $(".mobile-nav [data-action=cart]").setAttribute(
       "aria-label",
       count
@@ -332,6 +397,8 @@
     );
   }
   function show(name, title, html) {
+    const switching = dialog.open &&
+      (panel !== name || dialog.getAttribute("aria-label") !== title);
     if (panel !== name) {
       dialog.scrollTop = 0;
       refreshVersion++;
@@ -341,6 +408,7 @@
     dialog.classList.toggle("builder-sheet", name === "set");
     dialog.classList.toggle("campus-sheet", name === "location");
     dialog.setAttribute("aria-label", title);
+    content.classList.toggle("panel-reveal", switching);
     content.innerHTML = html;
     if (!dialog.open) {
       dialog.showModal();
@@ -350,10 +418,12 @@
   function close() {
     if (busy || !dialog.open) return;
     if (panel === "location" && campusOrigin === "cart") returnToCampusOrigin();
+    else if (panel === "set" && content.querySelector(".replacement-layout")) backToTray();
     else if (panel === "set" && editingKey !== null) cancelEdit();
     else dialog.close();
   }
   dialog.addEventListener("close", () => {
+    if (dialog.open) return;
     panel = "";
     updateNav();
     refreshVersion++;
@@ -364,7 +434,7 @@
     else if (panel === "location" && campusOrigin === "cart") {
       e.preventDefault();
       returnToCampusOrigin();
-    } else if (panel === "set" && content.querySelector(".chooser-header")) {
+    } else if (panel === "set" && content.querySelector('[data-action="tray"]')) {
       e.preventDefault();
       backToTray();
     } else if (panel === "set" && editingKey !== null) {
@@ -402,7 +472,7 @@
       matches
         .map((place) => {
           const chosen = place.id === campus.id;
-          const basket = baskets.get(place.id)[day.date];
+          const basket = baskets.get(place.id)[day.date] ?? [];
           const total = sum(basket.map((line) => describeLine(day, line)));
           return `<button class="campus-option" data-action="pick-campus" data-id="${place.id}" aria-pressed="${chosen}">
         <span class="campus-option-main"><strong>${esc(place.title)}</strong><span>${esc(place.directions)}</span>
@@ -412,13 +482,8 @@
         .join("") ||
       '<div class="campus-empty"><strong>Корпус не найден</strong><p>Попробуйте название улицы или номер дома.</p><button class="secondary" data-action="reset-campus">Показать все корпуса</button></div>';
   }
-  function openCampus(button) {
-    campusOrigin =
-      panel === "cart"
-        ? "cart"
-        : button.closest("footer")
-          ? "footer"
-          : "header";
+  function openCampus() {
+    campusOrigin = panel === "cart" ? "cart" : "header";
     show(
       "location",
       "Выберите корпус",
@@ -449,13 +514,8 @@
     pending = null;
     renderMenu();
     returnToCampusOrigin();
-    if (changed && campusOrigin !== "cart") {
+    if (changed && campusOrigin !== "cart")
       toast("Место получения · " + campus.title);
-      if (campusOrigin === "footer") {
-        $("#menu").focus({ preventScroll: true });
-        $("#menu").scrollIntoView({ behavior: "smooth" });
-      }
-    }
   }
   function renderDish() {
     const d = dish(selectedId),
@@ -468,12 +528,13 @@
     show(
       "dish",
       d.name,
-      (photos[d.id]
-        ? `<img class="detail-photo" src="${esc(picture(d.id))}" alt="${esc(d.name)}">`
-        : "") +
+      `<p class="dish-photo-heading">${icon(d.category, 16)} ${esc(labels[d.category])} · ${portion(d)}</p>` +
+        (photos[d.id]
+          ? `<img class="detail-photo" src="${esc(picture(d.id))}" alt="${esc(d.name)}">`
+          : "") +
         pad(
           `
-      ${heading(d.category, labels[d.category] + " · " + d.weight + " " + d.unit, d.name)}
+      <h2>${esc(d.name)}</h2>
       <h3>Состав</h3><p class="body-copy">${esc(d.ingredients)}.</p><h3>БЖУ на порцию</h3>
       <div class="nutrients">${macros.map(([k, v]) => `<div><span>${k}</span><b>${formatNutrient(v)} г</b></div>`).join("")}</div>
       <h3>Аллергены</h3><p class="body-copy">${d.allergens.length ? "По составу: " + esc(d.allergens.join(", ").toLowerCase()) + "." : "В меню нет отдельной маркировки."} При аллергии уточните состав у сотрудников столовой.</p>
@@ -504,7 +565,9 @@
     trayScroll = 0,
     trayOffset = 0;
   function openSet(id, original) {
-    if (panel !== "set") {
+    const switching = dialog.open && panel === "set";
+    if (switching && selectedId === id) return;
+    if (!switching) {
       drafts = {};
       editingKey = original ? lineKey(original) : null;
       if (original) drafts[id] = [...original.choices];
@@ -514,31 +577,60 @@
     choices = drafts[id] ||= set.groups.map((g) => g.options[0]);
     trayScroll = 0;
     trayOffset = 0;
-    renderTray();
-  }
-  function trayCard(g, i) {
-    const d = dish(choices[i]),
-      editable = g.options.length > 1;
-    return `<button class="tray-card" data-action="group" data-group="${i}" aria-label="${esc(g.name)}: ${esc(d.name)}. ${editable ? "Заменить" : "Состав"}">
-      <span class="tray-photo"><img src="${esc(picture(d.id))}" alt=""><span class="tray-tag">${icon(g.category, 14)} ${esc(g.name)}</span></span>
-      <span class="tray-copy"><strong>${esc(d.name)}</strong><span class="tray-meta"><span>${portion(d)}</span><span>${icon(editable ? "edit" : "info", 13)} ${editable ? "Заменить" : "Состав"}</span></span></span>
-    </button>`;
+    renderTray(switching ? '.tray-tabs [aria-pressed="true"]' : undefined);
   }
   function trayNutrition() {
-    const nutrients = [
-      ["protein", "Белки"],
-      ["fat", "Жиры"],
-      ["carbs", "Углеводы"],
+    const total = { protein: 0, fat: 0, carbs: 0 };
+    for (const id of choices) {
+      const { nutrition } = dish(id);
+      for (const key of Object.keys(total)) total[key] += nutrition[key];
+    }
+    const grams = (value) => formatNutrient(Math.round(value * 10) / 10) + " г";
+    const kcal = Math.round(4 * total.protein + 9 * total.fat + 4 * total.carbs);
+    const metrics = [
+      ["Энергия", kcal + " ккал"], ["Белки", grams(total.protein)],
+      ["Жиры", grams(total.fat)], ["Углеводы", grams(total.carbs)],
     ];
-    return nutrients
-      .map(([key, label]) => {
-        const grams = choices.reduce(
-          (sum, id) => sum + dish(id).nutrition[key],
-          0,
-        );
-        return `<div><strong>${formatNutrient(grams)} г</strong><span>${label}</span></div>`;
-      })
-      .join("");
+    return metrics.map(([label, value]) =>
+      `<div><strong>${value}</strong><span>${label}</span></div>`
+    ).join("");
+  }
+  function trayMarkup(set, original) {
+    const items = choices.map(dish);
+    const qty = original?.qty || 1;
+    const price = set.price * qty;
+    const separate = items.every((item) => Number.isFinite(item.price))
+      ? items.reduce((total, item) => total + item.price, 0) * qty : 0;
+    const tabs = day.sets.map((s) =>
+      `<button data-action="set" data-id="${esc(s.id)}" aria-pressed="${s.id === set.id}">${esc(shortSetName(s))} <span>${s.price} ₽</span></button>`
+    ).join("");
+    const cards = set.groups.map((group, i) => {
+      const item = items[i], action = group.options.length > 1 ? "Заменить" : "Состав";
+      return `<button class="mix-card" data-action="group" data-group="${i}" aria-label="${action}. ${esc(group.name)} — ${esc(item.name)}, ${portion(item)}">
+        <img class="mix-thumb" src="${esc(picture(item.id))}" alt="">
+        <span class="mix-card-body">
+          <span class="mix-portion">${portion(item)}</span><strong>${esc(item.name)}</strong>
+          <span class="mix-replace">${action}</span>
+        </span></button>`;
+    }).join("");
+    const verb = original ? "Сохранить изменения" : "Добавить в корзину";
+    return `<div class="builder-layout mix-layout">
+      <header class="tray-topbar">
+        <div class="tray-tabs" role="group" aria-label="Вид комплекса">${tabs}</div>
+      </header><div class="builder-scroll mix-scroll">
+      <div class="mix-stage">
+        <p class="tray-caption">Обед из ${dishCount(items.length)}</p>
+        <div class="mix-nutrition" role="group" aria-label="Пищевая ценность комплекса на одну порцию">${trayNutrition()}</div>
+        <div class="mix-photo" data-set="${esc(set.id)}" aria-hidden="true"></div>
+      </div>
+      <div class="mix-carousel"><div class="tray-grid mix-rail" aria-label="Блюда комплекса">${cards}</div>
+        <div class="mix-arrows"><button data-action="mix-prev" aria-label="Предыдущее блюдо">${icon("back", 14)}</button><button data-action="mix-next" aria-label="Следующее блюдо">${icon("back", 14)}</button></div>
+      </div></div>
+      <footer class="mix-footer"><p id="tray-error" class="tray-error" role="alert" hidden></p>
+        <button class="mix-buy" data-action="${original ? "save-set" : "add-set"}" aria-label="${verb}, ${price} ₽${separate > price ? ", по отдельности " + separate + " ₽" : ""}">
+          ${icon(original ? "check" : "plus", 22)} ${original ? "Сохранить · " : ""}${price} ₽
+          ${separate > price ? `<s title="Стоимость блюд по отдельности">${separate} ₽</s>` : ""}
+        </button></footer></div>`;
   }
   function renderTray(focus) {
     groupIndex = null;
@@ -547,35 +639,27 @@
       editingKey === null
         ? null
         : lines().find((l) => lineKey(l) === editingKey);
-    const qty = original?.qty || 1;
-    const footer = original
-      ? `<button class="tray-cancel" data-action="cancel-edit">Отмена</button><button class="primary" data-action="save-set">${icon("check", 16)} Сохранить · ${set.price * qty} ₽</button>`
-      : `<span>${esc(set.name)}</span><button class="primary" data-action="add-set">${icon("bag", 17)} Добавить в корзину · ${set.price} ₽</button>`;
-    const tabs = day.sets
-      .map(
-        (s) =>
-          `<button data-action="set" data-id="${esc(s.id)}" aria-pressed="${s.id === set.id}">${esc(shortSetName(s))} <span>${s.price} ₽</span></button>`,
-      )
-      .join("");
-    show(
-      "set",
-      original ? "Измените обед" : "Соберите обед",
-      `<div class="builder-layout">
-      <div class="builder-scroll">
-        <header class="tray-hero"><div><p class="tray-address">${icon("calendar", 15)} ${esc(dateText(day.date, true))} · ${esc(campus.title)}</p><h2>${original ? "Измените обед" : "Соберите обед"}</h2><div class="tray-tabs" role="group" aria-label="Вид комплекса">${tabs}</div></div></header>
-        <section class="tray-body"><div class="tray-nutrition" role="group" aria-label="БЖУ всего комплекса">${trayNutrition()}</div><div class="tray-title"><h3>На подносе</h3><button data-action="composition">${icon("info", 15)} Состав и БЖУ</button></div>
-          <div class="tray-grid">${set.groups.map(trayCard).join("")}</div></section>
-      </div><p id="tray-error" class="tray-error" role="alert" hidden></p><footer class="tray-footer">${footer}</footer></div>`,
-    );
+    show("set", set.name, trayMarkup(set, original));
     $(".builder-scroll").scrollTop = trayScroll;
     $(".tray-grid").scrollLeft = trayOffset;
+    const rail = content.querySelector(".mix-rail");
+    if (rail) {
+      const previous = content.querySelector('[data-action="mix-prev"]');
+      const next = content.querySelector('[data-action="mix-next"]');
+      const syncArrows = () => {
+        previous.disabled = rail.scrollLeft < 1;
+        next.disabled = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1;
+      };
+      syncArrows();
+      rail.addEventListener("scroll", syncArrows, { passive: true });
+    }
     if (focus) content.querySelector(focus)?.focus({ preventScroll: true });
   }
-  function showTrayDetail(title, html, footer = "") {
+  function showTrayDetail(title, html) {
     show(
       "set",
       title,
-      `<div class="builder-layout"><header class="chooser-header"><button data-action="tray">${icon("back", 12)} К подносу</button><h2 tabindex="-1">${esc(title)}</h2></header><div class="builder-scroll chooser-body">${html}</div>${footer}</div>`,
+      `<div class="builder-layout"><header class="chooser-header"><button data-action="tray">${icon("back", 12)} К подносу</button><h2 tabindex="-1">${esc(title)}</h2></header><div class="builder-scroll chooser-body">${html}</div></div>`,
     );
     $(".chooser-header h2").focus({ preventScroll: true });
   }
@@ -584,66 +668,67 @@
     trayScroll = $(".builder-scroll").scrollTop;
     trayOffset = $(".tray-grid").scrollLeft;
     groupIndex = i;
-    const editable = group.options.length > 1;
-    const options = editable
-      ? `<div class="option-rail" role="group" aria-label="Варианты замены">${group.options
-          .map((id) => {
-            const d = dish(id);
-            return `<button class="choice-main" data-action="preview-option" data-id="${esc(id)}" aria-label="${esc(d.name)}, ${portion(d)}"><img src="${esc(picture(id))}" alt=""><span>${esc(d.name)}</span></button>`;
-          })
-          .join("")}</div>`
-      : "";
-    const footer = editable
-      ? '<footer class="tray-footer preview-footer"><button class="primary" data-action="choose">Выбрать блюдо</button></footer>'
-      : "";
-    showTrayDetail(
-      group.name,
-      `<article class="option-preview" aria-live="polite"></article>${options}<details class="option-facts"${editable ? "" : " open"}><summary>Состав и БЖУ</summary><div></div></details>`,
-      footer,
-    );
-    previewOption(choices[i]);
-  }
-  function previewOption(id) {
-    if (!meal(selectedId).groups[groupIndex]?.options.includes(id)) return;
-    const d = dish(id);
-    $(".option-preview").innerHTML =
-      `<img src="${esc(picture(id))}" alt=""><div><span>${portion(d)}</span><h3>${esc(d.name)}</h3></div>`;
-    $(".option-facts > div").innerHTML = nutrition(d);
-    for (const option of content.querySelectorAll(".option-rail button")) {
-      option.setAttribute("aria-pressed", String(option.dataset.id === id));
-      if (option.dataset.id === id) {
-        const rail = option.parentElement;
-        rail.scrollLeft +=
-          option.getBoundingClientRect().left -
-          rail.getBoundingClientRect().left -
-          (rail.clientWidth - option.offsetWidth) / 2;
-      }
+    if (group.options.length === 1) {
+      const d = dish(choices[i]);
+      showTrayDetail(group.name,
+        `<article class="option-preview"><img src="${esc(picture(d.id))}" alt=""><div><span>${portion(d)}</span><h3>${esc(d.name)}</h3></div></article>
+        <details class="option-facts" open><summary>Состав и БЖУ</summary>${nutrition(d)}</details>`);
+      return;
     }
-    const confirm = content.querySelector('[data-action="choose"]');
-    if (confirm) confirm.dataset.id = id;
+    const options = group.options.map((id) => {
+      const d = dish(id);
+      return `<button class="replacement-choice" data-action="preview-option" data-id="${esc(id)}" aria-pressed="false"
+        aria-label="${esc(d.name)}, ${portion(d)}" title="${esc(d.name)}"><img src="${esc(picture(id))}" alt=""></button>`;
+    }).join("");
+    show("set", "Замена блюда · " + group.name,
+      `<section class="replacement-layout" data-set="${esc(selectedId)}">
+        <header class="replacement-header"><button class="replacement-back" data-action="tray" aria-label="Вернуться к подносу">${icon("back", 18)}</button></header>
+        <div class="replacement-scroll"><div class="replacement-body">
+          <article class="replacement-card" aria-live="polite"></article>
+          <div class="replacement-rail" role="group" aria-label="Варианты замены">${options}</div>
+        </div></div>
+        <footer class="replacement-footer"><button data-action="choose">Выбрать блюдо</button></footer>
+      </section>`);
+    const rail = content.querySelector(".replacement-rail");
+    const buttons = Array.from(rail.children);
+    previewOption(buttons[group.options.indexOf(choices[i])]);
+    rail.addEventListener("scroll", () => {
+      if (!rail.isConnected) return;
+      const step = buttons[1].offsetLeft - buttons[0].offsetLeft;
+      const nearest = buttons[Math.round(rail.scrollLeft / step)];
+      if (nearest) previewOption(nearest, false);
+    }, { passive: true });
+    rail.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const index = buttons.indexOf(event.target);
+      const next = buttons[index + (event.key === "ArrowLeft" ? -1 : 1)];
+      if (next) {
+        next.focus({ preventScroll: true });
+        previewOption(next);
+      }
+    });
+    content.querySelector(".replacement-back").focus({ preventScroll: true });
   }
-  function showComposition() {
-    trayOffset = $(".tray-grid").scrollLeft;
-    trayScroll = $(".builder-scroll").scrollTop;
-    groupIndex = null;
-    const items = choices
-      .map((id) => {
-        const d = dish(id);
-        return `<article class="composition-card"><img src="${esc(picture(id))}" alt=""><div><strong>${esc(d.name)} · ${portion(d)}</strong>${nutrition(d)}</div></article>`;
-      })
-      .join("");
-    showTrayDetail(
-      "Состав и БЖУ",
-      items +
-        '<p class="quiet">При аллергии уточните состав у сотрудников столовой.</p>',
-    );
+  function previewOption(option, center = true) {
+    const rail = option.parentElement;
+    if (center) rail.scrollLeft = option.offsetLeft - (rail.clientWidth - option.offsetWidth) / 2;
+    if (option.getAttribute("aria-pressed") === "true") return;
+    const previous = rail.querySelector('[aria-pressed="true"]');
+    previous?.setAttribute("aria-pressed", "false");
+    option.setAttribute("aria-pressed", "true");
+    const d = dish(option.dataset.id);
+    const card = content.querySelector(".replacement-card");
+    card.classList.toggle("option-reveal", Boolean(previous));
+    card.innerHTML = `
+      <img class="replacement-photo" src="${esc(picture(d.id))}" alt="">
+      <div class="replacement-description"><span>${portion(d)}</span><h2>${esc(d.name)}</h2></div>
+      <details class="replacement-facts"><summary>Состав и БЖУ</summary><div>${nutrition(d)}</div></details>
+      <span class="replacement-price" title="Доплата за замену"><span class="replacement-sr">Доплата за замену </span>0 ₽</span>`;
+    content.querySelector('[data-action="choose"]').dataset.id = d.id;
   }
   function backToTray() {
-    const target =
-      groupIndex === null
-        ? '[data-action="composition"]'
-        : `[data-action="group"][data-group="${groupIndex}"]`;
-    renderTray(target);
+    renderTray(`[data-action="group"][data-group="${groupIndex}"]`);
   }
   function cancelEdit() {
     const originalKey = editingKey;
@@ -716,8 +801,9 @@
       <div class="total"><span>Итого</span><b>${total} ₽</b></div>
       <p class="demo-note">${orders.local ? "Учебный заказ сохранится в этом браузере." : "Заказ появится на учебной кухне."} ${campus.id !== defaultCampus.id ? "Меню и цены — из учебного меню Мясницкой, 20. " : ""}Время выдачи демонстрационное. Оплата не требуется.</p>
       <p class="error" role="alert" id="checkout-error" hidden></p>${primary("submit", "Оформить учебный заказ")}`
-            : `
-      <div class="empty"><span>${icon("bag", 24)}</span><h3>Что возьмём на обед?</h3><p>Добавьте блюда из меню на ${dateText(day.date)}.</p><button class="primary" data-action="menu">Выбрать блюда</button></div>`),
+            : daysByDate.has(day.date)
+              ? `<div class="empty"><span>${icon("bag", 24)}</span><h3>Что возьмём на обед?</h3><p>Добавьте блюда из меню на ${dateText(day.date)}.</p><button class="primary" data-action="menu">Выбрать блюда</button></div>`
+              : unavailableMenu()),
       ),
     );
   }
@@ -977,13 +1063,31 @@
   }
   function openMenu(cat = "all", top = false) {
     close();
+    const changed = category !== cat || Boolean(search.value);
     category = cat;
     search.value = "";
-    renderMenu();
-    if (top) window.scrollTo({ top: 0, behavior: "smooth" });
-    else $("#menu").scrollIntoView({ behavior: "smooth" });
+    renderMenu(changed);
+    if (top) window.scrollTo({ top: 0, behavior: scrollBehavior() });
+    else $("#menu").scrollIntoView({ behavior: scrollBehavior() });
   }
   const highlights = $("#highlights");
+  const weekStrip = $(".week-strip");
+  let swipeStart;
+  weekStrip.addEventListener("touchstart", (event) => {
+    swipeStart = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  weekStrip.addEventListener("touchcancel", () => { swipeStart = null; });
+  weekStrip.addEventListener("touchend", (event) => {
+    const start = swipeStart;
+    swipeStart = null;
+    if (!start || event.touches.length) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (event.cancelable) event.preventDefault();
+    selectDate(offsetDate(day.date, dx < 0 ? 7 : -7));
+  }, { passive: false });
   const slides = Array.from(highlights.children);
   const pager = Array.from(
     document.querySelectorAll(".highlight-pager button"),
@@ -1010,9 +1114,7 @@
           left:
             slide.getBoundingClientRect().left -
             highlights.getBoundingClientRect().left,
-          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-            ? "instant"
-            : "smooth",
+          behavior: scrollBehavior(),
         });
         break;
       }
@@ -1025,48 +1127,56 @@
       case "favorites":
         openMenu("favorites");
         break;
-      case "category":
+      case "category": {
+        if (category === id) break;
+        const oldBounds = reducedMotion.matches
+          ? null
+          : $(".categories .selected").getBoundingClientRect();
         category = id;
         if (category === "sets") search.value = "";
-        renderMenu();
-        $(".categories .selected").focus({ preventScroll: true });
+        renderMenu(true);
+        const active = $(".categories .selected");
+        if (oldBounds) {
+          const bounds = active.getBoundingClientRect();
+          active.style.setProperty("--tab-offset", (oldBounds.left - bounds.left) + "px");
+          active.style.setProperty("--tab-scale", oldBounds.width / bounds.width);
+          active.classList.add("tab-change");
+        }
+        active.focus({ preventScroll: true });
         break;
+      }
       case "clear":
         search.value = "";
         renderMenu();
         search.focus();
         break;
-      case "favorite":
+      case "favorite": {
         if (favorites.has(id)) favorites.delete(id);
         else favorites.add(id);
         write("favorites", [...favorites]);
-        renderMenu();
-        (
-          document.querySelector(
-            '[data-action="favorite"][data-id="' + CSS.escape(id) + '"]',
-          ) || $(".categories .selected")
-        ).focus({ preventScroll: true });
+        if (category === "favorites") {
+          renderMenu();
+          $(".categories .selected").focus({ preventScroll: true });
+        } else {
+          const saved = favorites.has(id);
+          b.classList.toggle("saved", saved);
+          b.setAttribute("aria-pressed", String(saved));
+          b.setAttribute("aria-label", (saved ? "Убрать из избранного: " : "В избранное: ") + dish(id).name);
+        }
         break;
-      case "find":
-        close();
-        search.scrollIntoView({ block: "center", behavior: "instant" });
-        search.focus({ preventScroll: true });
+      }
+      case "prev-week":
+      case "next-week":
+        selectDate(offsetDate(day.date, a === "prev-week" ? -7 : 7));
         break;
+      case "available-menu":
       case "date":
-        day = menu.days.find((d) => d.date === id);
-        slot = slotForDay();
-        write("day", day.date);
-        if (
-          category !== "favorites" &&
-          category !== "sets" &&
-          !day.items.some((d) => d.category === category && d.price !== null)
-        )
-          category = "all";
-        renderMenu();
-        $(".week-strip [aria-pressed=true]").focus({ preventScroll: true });
+        if (a === "available-menu") close();
+        selectDate(a === "date" ? id : defaultDate);
+        $(".week-strip [aria-pressed=true]").focus({ preventScroll: a === "date" });
         break;
       case "location":
-        openCampus(b);
+        openCampus();
         break;
       case "pick-campus":
         selectCampus(id);
@@ -1083,19 +1193,24 @@
       case "set":
         openSet(id);
         break;
+      case "mix-prev":
+      case "mix-next": {
+        const rail = $(".mix-rail");
+        const step = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
+        rail.scrollBy({ left: (a === "mix-next" ? 1 : -1) * step,
+          behavior: scrollBehavior() });
+        break;
+      }
       case "group":
         openGroup(Number(b.dataset.group));
         break;
       case "preview-option":
-        previewOption(id);
+        previewOption(b);
         break;
       case "choose":
         if (meal(selectedId).groups[groupIndex]?.options.includes(id))
           choices[groupIndex] = id;
         backToTray();
-        break;
-      case "composition":
-        showComposition();
         break;
       case "tray":
         backToTray();
@@ -1147,6 +1262,7 @@
           ) ||
           scope.querySelector(item + ":not(:disabled)") ||
           scope.querySelector("button:not(:disabled)");
+        next?.closest(".stepper")?.querySelector("span").classList.add("count-change");
         next?.focus({ preventScroll: true });
         break;
       }

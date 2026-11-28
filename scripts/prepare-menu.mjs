@@ -1,21 +1,29 @@
 import { build } from "esbuild";
-import { access, readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { photoBackdrop } from "./food-backdrops.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const menu = JSON.parse(await readFile(join(root, "data/menu.json"), "utf8"));
 const ids = new Set(
   menu.days.flatMap((day) => day.items.map((dish) => dish.id)),
 );
-const photos = Object.fromEntries(
-  await Promise.all(
-    [...ids].map(async (id) => {
-      const filename = id === "green-lobio" ? "lobio" : id;
-      await access(join(root, "public/assets/food", filename + ".webp"));
-      return [id, filename];
-    }),
-  ),
+const replacementIds = new Set(menu.days.flatMap((day) =>
+  day.sets.flatMap((set) => set.groups.filter((group) => group.options.length > 1).flatMap((group) => group.options))
+));
+const photos = {};
+const backdrops = [];
+for (const id of ids) {
+  const filename = `hse/${id}`;
+  const file = join(root, "public/assets/food", filename + ".webp");
+  backdrops.push(await photoBackdrop(file, filename, replacementIds.has(id)));
+  photos[id] = filename;
+}
+await writeFile(
+  join(root, "public/food-backdrops.css"),
+  backdrops.join("\n") + "\n",
 );
 await build({
   absWorkingDir: root,

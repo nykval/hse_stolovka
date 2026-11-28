@@ -1,0 +1,122 @@
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease-out: cubic-bezier(.2, .75, .25, 1);
+  }
+
+  .sheet {
+    --sheet-offset: translateY(10px) scale(.985);
+    opacity: 0;
+    transform: var(--sheet-offset);
+    transition: opacity 150ms ease-in, transform 150ms ease-in,
+      display 150ms allow-discrete, overlay 150ms allow-discrete;
+  }
+  .sheet[open] {
+    opacity: 1;
+    transform: none;
+    transition-timing-function: var(--ease-out);
+    transition-duration: 220ms;
+  }
+  .sheet::backdrop {
+    opacity: 0;
+    transition: opacity 150ms ease-out, display 150ms allow-discrete,
+      overlay 150ms allow-discrete;
+  }
+  .sheet[open]::backdrop {
+    opacity: 1;
+  }
+  .sheet:not([open]), .sheet:not([open])::backdrop {
+    pointer-events: none;
+  }
+  @starting-style {
+    .sheet[open] {
+      opacity: 0;
+      transform: var(--sheet-offset);
+    }
+    .sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Keep the tray controls still while the user moves between steps. */
+  .panel-reveal > .sheet-pad,
+  .panel-reveal > .campus-picker,
+  .panel-reveal .mix-scroll,
+  .panel-reveal .replacement-body,
+  .panel-reveal .chooser-body,
+  .option-reveal > .replacement-photo,
+  .option-reveal > .replacement-description {
+    animation: content-arrive 200ms var(--ease-out);
+  }
+
+  /* Animate the first row only when the user switches menus. */
+  .menu-reveal > .cards > :nth-child(-n+4),
+  .menu-reveal > .food-section:first-child .dish-card:nth-child(-n+4),
+  .menu-reveal > .set-grid > *,
+  .menu-reveal > .empty {
+    animation: content-arrive 210ms var(--ease-out) backwards;
+  }
+  .menu-reveal :is(.dish-card, .set-card):nth-child(2) { animation-delay: 20ms; }
+  .menu-reveal .dish-card:nth-child(3) { animation-delay: 35ms; }
+  .menu-reveal .dish-card:nth-child(4) { animation-delay: 50ms; }
+
+  .categories .selected.tab-change {
+    position: relative;
+    border-bottom-color: transparent;
+  }
+  .tab-change::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -3px;
+    height: 3px;
+    background: var(--navy);
+    transform-origin: left;
+    animation: category-line 220ms var(--ease-out);
+  }
+
+  .count-change {
+    display: inline-block;
+    animation: count-pop 230ms var(--ease-out);
+  }
+  .heart-button {
+    transition: color 150ms, background-color 150ms, scale 120ms;
+  }
+  .heart-button svg {
+    transition: scale 180ms var(--ease-out);
+  }
+  .heart-button.saved svg {
+    scale: 1.12;
+  }
+  :is(.primary, .secondary, .plus-button, .hero-cta, .cart-button,
+      .mix-buy, .mix-replace, .replacement-choice, .replacement-footer button,
+      .stepper button, .modal-close) {
+    transition: scale 130ms var(--ease-out), background-color 150ms, border-color 150ms;
+  }
+  :is(.primary, .secondary, .plus-button, .hero-cta, .cart-button, .heart-button,
+      .mix-buy, .replacement-choice, .replacement-footer button,
+      .stepper button, .modal-close):active:not(:disabled) {
+    scale: .96;
+  }
+  .highlight-pager button::after {
+    transition: width 180ms var(--ease-out), background-color 180ms;
+  }
+
+  @media (max-width: 650px) {
+    .sheet {
+      --sheet-offset: translateY(28px);
+    }
+  }
+
+  @keyframes content-arrive {
+    from { opacity: .4; translate: 0 6px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes category-line {
+    from { transform: translateX(var(--tab-offset)) scaleX(var(--tab-scale)); }
+    to { transform: none; }
+  }
+  @keyframes count-pop {
+    0% { opacity: .65; transform: translateY(2px) scale(.94); }
+    45% { opacity: 1; transform: scale(1.12); }
+    100% { transform: none; }
+  }
+}

@@ -2,7 +2,7 @@
 <html lang="ru" data-orders="local" data-screen="menu">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
@@ -11,6 +11,9 @@
     <title>Столовка · Столовые ВШЭ</title>
     <link rel="icon" href="./public/favicon.svg" />
     <link rel="stylesheet" href="./public/styles.css" />
+    <link rel="stylesheet" href="./public/food-backdrops.css" />
+    <link rel="stylesheet" href="./public/mix.css" />
+    <link rel="stylesheet" href="./public/motion.css" />
     <script defer src="./public/menu.js"></script>
     <script defer src="./public/orders.js"></script>
     <script defer src="./public/app.js"></script>
@@ -75,7 +78,6 @@
             <button class="nav-link current" data-action="menu">Меню</button
             ><button class="nav-link" data-action="history">Мои заказы</button>
           </nav>
-          <button class="mobile-search icon-button" data-action="find" aria-label="Поиск по меню"><i data-icon="search" data-size="19"></i></button>
           <div class="header-actions">
             <button
               class="header-heart"
@@ -113,7 +115,7 @@
           <div class="catalog-heading">
             <div class="menu-title">
               <h2>Меню столовой</h2>
-              <span class="week-range" id="week-range"></span>
+              <span class="week-range" id="week-range" aria-live="polite"></span>
             </div>
             <div class="search">
               <i data-icon="search" data-size="17"></i
@@ -127,10 +129,15 @@
               </button>
             </div>
           </div>
-          <div class="campus-notice" id="campus-notice" hidden>
-            <i data-icon="info" data-size="16"></i><span>Показано учебное меню с Мясницкой, 20.</span><a target="_blank" rel="noopener noreferrer">Столовая на сайте ВШЭ</a>
+          <div class="week-strip" role="group" aria-label="Календарь меню">
+            <button class="week-arrow" data-action="prev-week" aria-label="Предыдущая неделя">
+              <i data-icon="back" data-size="16"></i>
+            </button>
+            <div class="week-days" role="group" aria-label="День меню"></div>
+            <button class="week-arrow" data-action="next-week" aria-label="Следующая неделя">
+              <i data-icon="back" data-size="16"></i>
+            </button>
           </div>
-          <div class="week-strip" role="group" aria-label="День меню"></div>
           <div class="categories" aria-label="Категории блюд"></div>
           <p class="result-info" id="result-info" role="status"></p>
           <div id="results"></div>
@@ -140,13 +147,6 @@
           >
         </section>
       </main>
-      <footer class="wrap footer">
-        <div class="footer-brand"><img src="./public/favicon.svg" alt="" width="32" height="32"><span><strong>Столовка</strong><small>Столовые ВШЭ</small></span></div>
-        <button class="footer-campus campus-trigger" data-action="location" aria-haspopup="dialog">
-          <i data-icon="pin" data-size="18"></i><span class="campus-label"><small>Место получения</small><strong data-campus-title>Мясницкая, 20</strong></span><i data-icon="down" data-size="13"></i>
-        </button>
-        <a class="staff-link" href="#kitchen"><i data-icon="utensils" data-size="15"></i>Учебная кухня</a>
-      </footer>
       <nav class="mobile-nav" aria-label="Основные разделы">
         <button data-action="menu"><i data-icon="all" data-size="19"></i><span>Меню</span></button>
         <button data-action="favorites"><i data-icon="heart" data-size="19"></i><span>Избранное</span></button>

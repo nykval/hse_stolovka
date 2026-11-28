@@ -37,6 +37,13 @@ export const campuses = [
       "У главного входа поверните налево. Спуститесь на цокольный этаж и пройдите прямо.",
     source: "https://www.hse.ru/buildinghse/dining/tallin",
   },
+  {
+    id: "shabolovka26-28",
+    title: "Шаболовская 26-28",
+    address: "ул. Шаболовка, 26-28",
+    directions: "Кафетерий — д. 26, стр. 4. Столовая — д. 28/11, стр. 2.",
+    source: "https://www.hse.ru/buildinghse/dining",
+  },
 ];
 export const defaultCampus = campuses[0];
 export function findCampus(id: unknown) {
