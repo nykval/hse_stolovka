@@ -2041,6 +2041,9 @@ p {
 }
 
 /* Featured offers */
+.status-bar-surface {
+  display: none;
+}
 body:has(#customer:not([hidden])) {
   padding-top: 0;
 }
@@ -2450,17 +2453,20 @@ body:has(#customer:not([hidden])) {
   #customer {
     background-color: var(--bg);
   }
-  .feature-deck::before {
-    /* Give Safari a solid edge to extend behind the status icons. */
-    content: "";
-    display: block;
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    height: max(3px, var(--safe-top));
-    margin-bottom: calc(-1 * max(3px, var(--safe-top)));
-    background-color: var(--feature-top-color, var(--navy));
-    pointer-events: none;
+  @supports (-webkit-touch-callout: none) {
+    body:has(#customer:not([hidden])) > .status-bar-surface {
+      /* WebKit samples fixed backgrounds taller than 10px. Clipping to empty
+         text supplies the status bar color without painting over the photo. */
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 3;
+      height: 11px;
+      background-color: inherit;
+      -webkit-background-clip: text;
+      background-clip: text;
+      pointer-events: none;
+    }
   }
   .feature-slide::before {
     background: linear-gradient(180deg, rgb(var(--feature-shade)) calc(var(--safe-top) + 2px), rgb(var(--feature-shade) / 62%) 22%, transparent 46%);

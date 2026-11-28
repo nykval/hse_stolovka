@@ -1,0 +1,178 @@
+/* The demo shares the menu's type, colours and food photography. */
+.chef {
+  --chef-line: #dbe2eb;
+  min-height: 100svh;
+  background: #f7f9fc;
+  color: var(--ink);
+}
+.chef a { color: inherit; text-decoration: none; }
+.chef a:focus-visible, .chef input:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.chef h1:focus, .chef h2[tabindex]:focus { outline: none; }
+.chef-bar { background: white; border-bottom: 1px solid var(--chef-line); }
+.chef-bar-inner, .chef-main { width: min(88%, 1480px); margin-inline: auto; }
+.chef-bar-inner { min-height: 80px; display: flex; align-items: center; gap: 28px; }
+.chef .brand { color: var(--navy); }
+.chef-nav { border-left: 1px solid var(--chef-line); padding-left: 24px; display: flex; gap: 4px; }
+.chef-nav a, .chef-exit, .chef-back, .chef-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.chef-nav a { padding: 10px 16px; border-radius: 10px; color: var(--muted); }
+.chef-nav a[aria-current] { color: var(--navy); background: var(--tint); }
+.chef-exit { margin-left: auto; min-height: 44px; white-space: nowrap; }
+.chef-main { padding-block: clamp(24px, 4.2vh, 52px) 30px; }
+.chef-heading, .chef-card-top, .chef-column header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.chef-heading { margin-bottom: clamp(20px, 2.7vh, 34px); }
+.chef h1 { font-size: clamp(2.25rem, 3.2vw, 3.65rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.06; }
+.chef-heading p { margin-top: 9px; color: var(--muted); font-size: clamp(1rem, 1.15vw, 1.3rem); }
+.chef-role, .chef-stock, .chef-time { display: inline-flex; align-items: center; gap: 8px; }
+.chef-role { padding: 8px 14px; background: #e8eef7; color: var(--navy); font-weight: 600; border-radius: 24px; }
+.chef-batches { display: grid; gap: clamp(12px, 1.5vh, 20px); }
+.chef-batch, .chef-panel {
+  background: white;
+  border: 1px solid var(--chef-line);
+  border-radius: 20px;
+}
+.chef-batch {
+  display: grid;
+  grid-template-columns: auto 1fr minmax(272px, 29%);
+  align-items: center;
+  gap: clamp(20px, 2.3vw, 40px);
+  padding: clamp(15px, 1.7vh, 23px) clamp(24px, 2.1vw, 38px) clamp(15px, 1.7vh, 23px) clamp(15px, 1.7vh, 23px);
+}
+.chef-photo {
+  display: block;
+  width: clamp(152px, 12vw, 216px);
+  height: clamp(112px, 14.5vh, 170px);
+  object-fit: cover;
+  border-radius: 13px;
+  background: var(--wash);
+}
+.chef h2 { font-size: clamp(1.3rem, 1.75vw, 2rem); line-height: 1.15; font-weight: 600; letter-spacing: -.035em; }
+.chef-batch-info { min-width: 0; }
+.chef-time { color: var(--muted); font-size: 1rem; }
+.chef-time b { font-weight: 600; }
+.chef-batch-info .chef-time { display: flex; margin-top: 8px; gap: 6px; }
+.chef-stock {
+  margin-top: clamp(10px, 1.7vh, 18px);
+  background: #e7f4ec;
+  color: #206045;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: .97rem;
+  font-weight: 600;
+}
+.chef-stock i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chef-stock.low { color: #a13535; background: #fbecec; }
+.chef-batch-controls { display: grid; gap: 12px; }
+.chef-quantity { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 1rem; color: var(--muted); }
+.chef-stepper { display: inline-flex; align-items: center; gap: 2px; color: var(--ink); }
+.chef-stepper button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #c8d2e0;
+  border-radius: 50%;
+  background: white;
+  color: var(--navy);
+}
+.chef-stepper output { min-width: 2.1ch; padding: 0 4px; text-align: center; font-size: 1.33rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chef .chef-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 24px;
+  background: var(--navy);
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+}
+.chef .chef-primary:disabled { background: #e9eef3; color: #546479; opacity: 1; }
+.chef-reset { display: flex; margin: 22px auto 0; min-height: 44px; padding: 0 14px; color: var(--muted); }
+.chef-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.chef-column { --tone: #4a5f75; --wash: #eef2f6; background: var(--wash); border: 1px solid var(--chef-line); padding: 16px; border-radius: 17px; }
+.chef-column.assembling { --wash: #f8f3e8; --tone: #946716; }
+.chef-column.ready { --wash: #edf6f0; --tone: #256d50; }
+.chef-column header { padding: 6px 2px 17px; color: var(--tone); }
+.chef-column header h2, .chef-panel h2 { font-size: 1.45rem; }
+.chef-column header b { background: #fff; border-radius: 8px; padding: 2px 10px; }
+.chef-ticket { display: block; padding: 18px 20px; background: white; border: 1px solid var(--chef-line); border-radius: 12px; }
+.chef-ticket + .chef-ticket { margin-top: 12px; }
+.chef-card-top strong { font-size: 1.65rem; letter-spacing: -.04em; }
+.chef-ticket p { margin: 12px 0; font-size: 1.15rem; }
+.chef-ticket-action { color: var(--tone); display: block; padding-top: 10px; border-top: 1px solid var(--chef-line); font-weight: 600; }
+.chef-empty, .chef-cell-detail p { color: var(--muted); }
+.chef-back { min-height: 38px; margin-bottom: 9px; color: var(--muted); }
+.chef-panel { padding: clamp(18px, 2vw, 32px); }
+.chef-detail { max-width: 780px; }
+.chef-detail h2, .chef-lockers h2 { margin-bottom: 14px; }
+.chef-line { min-height: 72px; border-top: 1px solid var(--chef-line); display: flex; align-items: center; gap: 12px; font-size: 1.15rem; }
+.chef-line input { width: 22px; height: 22px; accent-color: var(--navy); }
+.chef-line small { margin-left: auto; color: var(--muted); }
+.chef-detail .chef-primary { width: 100%; margin-top: 14px; }
+.chef-lockers { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; align-items: start; }
+.chef-cell-grid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 8px; }
+.chef-cell { display: flex; flex-direction: column; justify-content: center; min-height: 72px; padding: 6px 12px; background: var(--wash); border: 1px solid var(--chef-line); border-radius: 9px; }
+.chef-cell b { font-size: 1.2rem; }
+.chef-cell.occupied { color: #205a44; background: #e1f0e7; border-color: #a9cbb9; }
+.chef-cell[aria-current] { outline: 2px solid var(--navy); outline-offset: -2px; }
+.chef-cell-detail p { margin: 8px 0; }
+.chef-cell-detail .chef-primary { display: flex; width: 100%; margin-top: 18px; }
+@media (hover: hover) {
+  .chef-nav a:hover, .chef-stepper button:enabled:hover, .chef-ticket:hover { background: #f0f4fa; }
+  .chef .chef-primary:enabled:hover { background: var(--blue); }
+  .chef-reset:hover, .chef-exit:hover, .chef-back:hover { text-decoration: underline; }
+}
+@media (max-width: 900px) {
+  .chef-bar-inner, .chef-main { width: 94%; }
+  .chef-bar-inner { gap: 18px; }
+  .chef-nav { padding-left: 14px; }
+  .chef-nav a { padding-inline: 10px; }
+  .chef-photo { width: 120px; height: 110px; }
+  .chef-batch { gap: 16px; padding: 14px; }
+  .chef-board { gap: 8px; }
+  .chef-column { padding: 10px; }
+  .chef-ticket { padding: 13px; }
+}
+@media (max-width: 680px) {
+  .chef-bar-inner, .chef-main { width: calc(100% - 28px); }
+  .chef-bar-inner { padding-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  .chef .brand img { width: 30px; height: 30px; }
+  .chef .brand span { font-size: 1.38rem; }
+  .chef-exit { grid-area: 1 / 2; font-size: .95rem; }
+  .chef-nav { grid-column: 1/-1; padding: 0 0 9px; border: 0; gap: 2px; }
+  .chef-nav a { flex: 1; padding: 9px 3px; font-size: .87rem; white-space: nowrap; }
+  .chef-main { padding-top: 24px; }
+  .chef-role { font-size: .85rem; padding: 6px 10px; }
+  .chef-role svg { display: none; }
+  .chef h1 { font-size: clamp(1.65rem, 6.6vw, 2.3rem); }
+  .chef-heading { gap: 5px; align-items: flex-start; margin-bottom: 17px; }
+  .chef-heading p { font-size: .95rem; }
+  .chef-batch { grid-template-columns: auto 1fr; gap: 12px; border-radius: 16px; }
+  .chef-photo { width: clamp(80px, 22vw, 116px); height: 88px; border-radius: 9px; }
+  .chef-batch-info .chef-time { flex-wrap: wrap; font-size: .91rem; margin-top: 4px; gap: 4px; }
+  .chef-batch-info .chef-time svg { display: none; }
+  .chef-stock { font-size: .87rem; padding: 3px 9px; margin-top: 6px; }
+  .chef-batch-controls { grid-column: 1/-1; border-top: 1px solid var(--chef-line); padding-top: 9px; gap: 9px; }
+  .chef-stepper button { width: 44px; height: 44px; }
+  .chef-board, .chef-lockers { grid-template-columns: 1fr; gap: 12px; }
+  .chef-column { padding: 14px; }
+  .chef-cell-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .chef-cell { min-height: 54px; padding: 4px 8px; }
+}

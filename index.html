@@ -12,20 +12,23 @@
     />
     <title>Столовка · Столовые ВШЭ</title>
     <link rel="icon" href="./public/favicon.svg" />
-    <link rel="stylesheet" href="./public/styles.css?v=mobile-status-area" />
+    <link rel="stylesheet" href="./public/styles.css?v=ios-scroll-edge" />
     <link rel="stylesheet" href="./public/food-backdrops.css?v=menu-photos" />
     <link rel="stylesheet" href="./public/mix.css?v=campus-menus" />
     <link rel="stylesheet" href="./public/vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="./public/campuses.css?v=dish-handle" />
     <link rel="stylesheet" href="./public/cart.css?v=pickup-row" />
     <link rel="stylesheet" href="./public/motion.css?v=focus-rings" />
+    <link rel="stylesheet" href="./public/chef.css" />
     <script defer src="./public/menu.js?v=studio-portraits"></script>
     <script defer src="./public/orders.js?v=slot-limit"></script>
     <script defer src="./public/vendor/leaflet/leaflet.js"></script>
     <script defer src="./public/campus-map.js"></script>
-    <script defer src="./public/app.js?v=mobile-status-area"></script>
+    <script defer src="./public/chef.js"></script>
+    <script defer src="./public/app.js?v=chef-demo"></script>
   </head>
   <body>
+    <div class="status-bar-surface" aria-hidden="true"></div>
     <svg
       aria-hidden="true"
       width="0"
@@ -224,6 +227,23 @@
       <label class="kitchen-filter" hidden><span>Корпус выдачи</span><select id="kitchen-campus"></select></label>
       <div id="kitchen-content"></div>
     </main>
+    <div id="chef" class="chef" hidden>
+      <header class="chef-bar">
+        <div class="chef-bar-inner">
+          <span class="brand"><img src="./public/favicon.svg" width="38" height="38" alt=""><span>Столовка</span></span>
+          <nav class="chef-nav" aria-label="Разделы рабочего места повара">
+            <a href="#chef">Партии блюд</a>
+            <a href="#chef/orders">Очередь заказов</a>
+            <a href="#chef/cells">Ячейки выдачи</a>
+          </nav>
+          <a class="chef-exit" href="#menu"><i data-icon="back" data-size="15"></i>В меню</a>
+        </div>
+      </header>
+      <main class="chef-main">
+        <div id="chef-view"></div>
+        <button type="button" class="chef-reset" data-chef="reset"><i data-icon="history" data-size="17"></i>Сбросить демонстрацию</button>
+      </main>
+    </div>
     <dialog class="sheet" aria-label="Подробности">
       <div class="sheet-inside">
         <button class="sheet-handle" type="button" data-action="close" aria-label="Закрыть окно"></button>

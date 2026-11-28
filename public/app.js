@@ -1585,18 +1585,33 @@
     }
   }
   let highlightsInitialized = false;
+  const menuButton = $(".mobile-nav [data-action=menu]");
+  const chefRoot = $("#chef");
+  const isChef = () => location.hash === "#chef" || location.hash.startsWith("#chef/");
+  let menuPresses = 0;
+  let chefDemo;
   function route() {
     if (dialog.open) dialog.close();
     editingKey = null;
+    menuPresses = 0;
+    const leavingChef = !chefRoot.hidden;
+    const chef = isChef();
     const kitchen = isKitchen();
+    chefRoot.hidden = !chef;
     $("#kitchen").hidden = !kitchen;
-    $("#customer").hidden = kitchen;
+    $("#customer").hidden = kitchen || chef;
     if (kitchen) {
       refreshKitchen();
       window.scrollTo(0, 0);
     } else {
       ++kitchenRevision;
       kitchenKey = "";
+      if (chef) {
+        chefDemo ??= createChefDemo(chefRoot, { icon, toast, plurals });
+        chefDemo.show(location.hash);
+        window.scrollTo(0, 0);
+        return;
+      }
       if (!highlightsInitialized) {
         renderMenuDates();
         initHighlights();
@@ -1604,6 +1619,10 @@
       }
       renderOccupancy();
       renderMenu();
+      if (leavingChef) {
+        menuButton.focus({ preventScroll: true });
+        $("#menu").scrollIntoView();
+      }
     }
   }
   function openMenu() {
@@ -1711,11 +1730,16 @@
   }
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-action]");
+    if (b !== menuButton || busy) menuPresses = 0;
     if (!b || busy) return;
     const a = b.dataset.action,
       id = b.dataset.id;
     switch (a) {
       case "menu":
+        if (b === menuButton && ++menuPresses === 7) {
+          location.hash = "chef";
+          break;
+        }
         openMenu();
         break;
       case "all-dishes":
@@ -1942,7 +1966,11 @@
   });
   window.addEventListener("hashchange", route);
   function refresh() {
-    if (document.hidden) return;
+    if (document.hidden) {
+      menuPresses = 0;
+      return;
+    }
+    if (isChef()) return;
     if (isKitchen()) {
       if (kitchenKey || orders.local) refreshKitchen();
     } else {
