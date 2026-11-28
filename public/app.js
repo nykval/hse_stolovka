@@ -308,13 +308,22 @@
     const visible = slides.filter((slide) => !slide.hidden);
     highlights.hidden = visible.length === 0;
     $(".highlight-pager").hidden = visible.length < 2;
+    new IntersectionObserver(([entry]) => {
+      document.body.classList.toggle("feature-in-view", entry.isIntersecting);
+    }).observe(highlights.closest(".feature-deck"));
     pager.forEach((button, index) => {
       button.hidden = slides[index].hidden;
       button.setAttribute("aria-pressed", String(slides[index] === visible[0]));
     });
     if (visible.length > 1) {
       initHighlightLoop(highlights, visible, pager.filter((button) => !button.hidden));
+    } else if (visible.length) {
+      setFeatureTopColor(visible[0]);
     }
+  }
+  function setFeatureTopColor(slide) {
+    const shade = getComputedStyle(slide).getPropertyValue("--feature-shade");
+    document.body.style.setProperty("--feature-top-color", `rgb(${shade})`);
   }
   function renderMenuDates() {
     const dates = menuDatesForCampus(campus.id);
@@ -1657,6 +1666,7 @@
       const active = (position - 1 + count) % count;
       if (active !== activeIndex) {
         activeIndex = active;
+        setFeatureTopColor(slides[active]);
         pager.forEach((button, index) => button.setAttribute("aria-pressed", String(index === active)));
         progress?.cancel();
         progress = pager[active].querySelector(".highlight-track").animate(
