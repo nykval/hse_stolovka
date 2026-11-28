@@ -109,6 +109,18 @@
     display: inline-block;
     animation: count-pop 230ms var(--ease-out);
   }
+
+  .order-progress li.now:not(:last-child)::before {
+    background-image: linear-gradient(90deg, transparent, var(--blue), transparent);
+    background-repeat: no-repeat;
+    background-size: 55% 100%;
+    animation: order-line-flow 2.4s ease-in-out infinite;
+  }
+  @keyframes order-line-flow {
+    0% { background-position: -125% center; }
+    75%, 100% { background-position: 225% center; }
+  }
+
   :is(.primary, .secondary, .plus-button, .heart-button, .feature-price,
       .mix-buy, .mix-replace, .replacement-choice, .replacement-footer button,
       .stepper button, .modal-close) {

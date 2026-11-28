@@ -3,25 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
       content="Меню и учебные предзаказы в столовых московских корпусов ВШЭ."
     />
     <title>Столовка · Столовые ВШЭ</title>
     <link rel="icon" href="./public/favicon.svg" />
-    <link rel="stylesheet" href="./public/styles.css?v=breakfast-hero" />
+    <link rel="stylesheet" href="./public/styles.css?v=mobile-header-studio-series" />
     <link rel="stylesheet" href="./public/food-backdrops.css?v=menu-photos" />
     <link rel="stylesheet" href="./public/mix.css?v=campus-menus" />
     <link rel="stylesheet" href="./public/vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="./public/campuses.css?v=dish-handle" />
-    <link rel="stylesheet" href="./public/cart.css?v=swipe-handle" />
-    <link rel="stylesheet" href="./public/motion.css?v=swipe-handle" />
-    <script defer src="./public/menu.js?v=shabolovka-menu"></script>
-    <script defer src="./public/orders.js?v=campus-menu"></script>
+    <link rel="stylesheet" href="./public/cart.css?v=pickup-row" />
+    <link rel="stylesheet" href="./public/motion.css?v=focus-rings" />
+    <script defer src="./public/menu.js?v=studio-portraits"></script>
+    <script defer src="./public/orders.js?v=slot-limit"></script>
     <script defer src="./public/vendor/leaflet/leaflet.js"></script>
     <script defer src="./public/campus-map.js"></script>
-    <script defer src="./public/app.js?v=swipe-handle"></script>
+    <script defer src="./public/app.js?v=studio-portraits"></script>
   </head>
   <body>
     <svg
@@ -31,6 +30,16 @@
       style="position: absolute; overflow: hidden"
     >
       <defs>
+        <filter id="daily-tabletop" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <!-- Keep the dish in colour and tint the matching tabletop, preserving its lighting. -->
+          <feFlood id="daily-tabletop-swatch" style="flood-color: var(--dish-swatch, white)" />
+          <feBlend in2="SourceGraphic" mode="difference" />
+          <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 4 4 0 -0.8" result="dishMask" />
+          <feComposite in="SourceGraphic" in2="dishMask" operator="in" result="dish" />
+          <feFlood flood-color="#64a865" />
+          <feBlend in2="SourceGraphic" mode="color" />
+          <feMerge><feMergeNode /><feMergeNode in="dish" /></feMerge>
+        </filter>
 <symbol id="i-pin" data-uicon="fi-rr-map-marker" viewBox="-0.75 -0.75 25.5 25.5"><g><path d="M11.9989 12C12.79 12 13.5634 11.7654 14.2211 11.3259C14.8789 10.8864 15.3916 10.2616 15.6944 9.53073C15.9971 8.79983 16.0763 7.99556 15.922 7.21964C15.7677 6.44371 15.3867 5.73098 14.8273 5.17157C14.2679 4.61216 13.5552 4.2312 12.7792 4.07686C12.0033 3.92252 11.199 4.00173 10.4681 4.30448C9.73723 4.60723 9.11251 5.11992 8.67299 5.77772C8.23346 6.43552 7.99887 7.20887 7.99887 8C7.99887 9.06087 8.42029 10.0783 9.17044 10.8284C9.92058 11.5786 10.938 12 11.9989 12ZM11.9989 6C12.3944 6 12.7811 6.1173 13.11 6.33706C13.4389 6.55682 13.6953 6.86918 13.8466 7.23463C13.998 7.60009 14.0376 8.00222 13.9604 8.39018C13.8833 8.77814 13.6928 9.13451 13.4131 9.41421C13.1334 9.69392 12.777 9.8844 12.389 9.96157C12.0011 10.0387 11.599 9.99913 11.2335 9.84776C10.868 9.69638 10.5557 9.44004 10.3359 9.11114C10.1162 8.78224 9.99887 8.39556 9.99887 8C9.99887 7.46957 10.2096 6.96086 10.5847 6.58579C10.9597 6.21071 11.4684 6 11.9989 6ZM20.6589 9.157L19.9399 8.918C20.0693 7.79792 19.9604 6.66315 19.6205 5.58809C19.2805 4.51302 18.7172 3.52196 17.9674 2.67989C17.2175 1.83782 16.2982 1.16376 15.2696 0.701913C14.241 0.240067 13.1264 0.000867481 11.9989 0C10.8566 0.000440969 9.72774 0.245694 8.68828 0.719235C7.64882 1.19278 6.72293 1.8836 5.97299 2.74518C5.22305 3.60675 4.66648 4.61905 4.34078 5.71387C4.01508 6.80869 3.92781 7.96061 4.08487 9.092C3.1279 9.27043 2.24299 9.72192 1.53687 10.392C1.04804 10.8567 0.659435 11.4166 0.394944 12.037C0.130453 12.6575 -0.00433556 13.3255 -0.00113448 14V18.075C0.000967117 19.1563 0.352657 20.208 1.00146 21.0731C1.65025 21.9381 2.56138 22.5702 3.59887 22.875L6.46887 23.775C6.95093 23.925 7.453 24.0009 7.95787 24C8.41586 23.9994 8.87166 23.9368 9.31287 23.814L15.0929 22.104C15.6078 21.9635 16.151 21.9635 16.6659 22.104L19.0529 22.904C19.6412 23.0472 20.2543 23.055 20.846 22.9267C21.4378 22.7985 21.9927 22.5376 22.4689 22.1637C22.9452 21.7898 23.3303 21.3127 23.5953 20.7683C23.8604 20.2239 23.9983 19.6265 23.9989 19.021V13.872C23.9966 12.8374 23.6744 11.8288 23.0764 10.9845C22.4785 10.1402 21.6341 9.50155 20.6589 9.156V9.157ZM7.75687 3.762C8.31312 3.20349 8.9742 2.76032 9.70215 2.45793C10.4301 2.15554 11.2106 1.99988 11.9989 1.99988C12.7871 1.99988 13.5676 2.15554 14.2956 2.45793C15.0235 2.76032 15.6846 3.20349 16.2409 3.762C17.363 4.89114 17.9938 6.41782 17.9958 8.00974C17.9979 9.60166 17.3711 11.13 16.2519 12.262L12.6989 15.717C12.5134 15.8988 12.2641 16.0007 12.0044 16.0007C11.7447 16.0007 11.4953 15.8988 11.3099 15.717L7.75687 12.277C6.63234 11.1454 6.00117 9.61484 6.00117 8.0195C6.00117 6.42416 6.63234 4.89361 7.75687 3.762V3.762ZM21.9989 19.021C21.9995 19.3239 21.931 19.6229 21.7986 19.8953C21.6662 20.1677 21.4734 20.4063 21.2349 20.593C21.0095 20.7742 20.7469 20.9035 20.4659 20.9718C20.1849 21.0401 19.8923 21.0456 19.6089 20.988L17.2639 20.2C16.3769 19.9452 15.4368 19.9396 14.5469 20.184L8.76287 21.892C8.20714 22.0453 7.61902 22.0352 7.06887 21.863L4.17487 20.963C3.54852 20.7819 2.99782 20.4025 2.60546 19.8817C2.2131 19.361 2.00025 18.727 1.99887 18.075V14C1.99662 13.5958 2.07707 13.1954 2.23529 12.8234C2.3935 12.4514 2.62613 12.1157 2.91887 11.837C3.37712 11.4003 3.96088 11.1184 4.58787 11.031C4.99097 12.0302 5.59125 12.9379 6.35287 13.7L9.91987 17.153C10.4774 17.6989 11.2266 18.0046 12.0069 18.0046C12.7871 18.0046 13.5364 17.6989 14.0939 17.153L17.6569 13.69C18.4546 12.889 19.0727 11.9274 19.4699 10.869L20.0069 11.047C20.5892 11.2557 21.093 11.639 21.4495 12.1445C21.806 12.6501 21.9979 13.2534 21.9989 13.872V19.021Z" fill="currentColor"></path></g></symbol>
 <symbol id="i-down" data-uicon="fi-rr-angle-small-down" viewBox="4.4 7.2 15.2 8.6"><path d="M18.7099 8.20998C18.6169 8.11625 18.5063 8.04186 18.3845 7.99109C18.2626 7.94032 18.1319 7.91418 17.9999 7.91418C17.8679 7.91418 17.7372 7.94032 17.6153 7.99109C17.4934 8.04186 17.3828 8.11625 17.2899 8.20998L12.7099 12.79C12.6169 12.8837 12.5063 12.9581 12.3845 13.0089C12.2626 13.0596 12.1319 13.0858 11.9999 13.0858C11.8679 13.0858 11.7372 13.0596 11.6153 13.0089C11.4934 12.9581 11.3828 12.8837 11.2899 12.79L6.70988 8.20998C6.61691 8.11625 6.50631 8.04186 6.38445 7.99109C6.26259 7.94032 6.13189 7.91418 5.99988 7.91418C5.86787 7.91418 5.73716 7.94032 5.6153 7.99109C5.49344 8.04186 5.38284 8.11625 5.28988 8.20998C5.10363 8.39734 4.99908 8.6508 4.99908 8.91498C4.99908 9.17917 5.10363 9.43262 5.28988 9.61998L9.87988 14.21C10.4424 14.7718 11.2049 15.0873 11.9999 15.0873C12.7949 15.0873 13.5574 14.7718 14.1199 14.21L18.7099 9.61998C18.8961 9.43262 19.0007 9.17917 19.0007 8.91498C19.0007 8.6508 18.8961 8.39734 18.7099 8.20998V8.20998Z" fill="currentColor"></path></symbol>
 <symbol id="i-heart" data-uicon="fi-rr-heart" viewBox="-0.75 -0.75 25.5 25.5">
@@ -73,31 +82,53 @@
           </div>
           <div class="meal-highlights" id="highlights" role="region" aria-label="Предложения дня">
             <section class="feature-slide lunch-feature" aria-labelledby="lunch-title">
-              <img class="feature-photo" src="./public/assets/hero/fix.webp" width="1500" height="1835" fetchpriority="high" alt="">
+              <picture>
+                <source media="(max-width: 650px)" srcset="./public/assets/hero/mobile/fix.webp?v=studio-series">
+                <img class="feature-photo" src="./public/assets/hero/fix.webp?v=studio-series" width="1536" height="1024" fetchpriority="high" alt="">
+              </picture>
               <div class="feature-copy wrap">
                 <h1 class="lunch-title" id="lunch-title">Комплекс «Фикс»</h1>
                 <button class="feature-price" data-action="set" data-id="fix" aria-label="Собрать комплекс «Фикс» за 280 ₽">280 ₽</button>
               </div>
             </section>
             <section class="feature-slide lunch-feature mix-feature" aria-labelledby="mix-title">
-              <img class="feature-photo" src="./public/assets/hero/mix.webp?v=violet" width="1134" height="1387" loading="lazy" alt="">
+              <picture>
+                <source media="(max-width: 650px)" srcset="./public/assets/hero/mobile/mix.webp?v=studio-series">
+                <img class="feature-photo" src="./public/assets/hero/mix.webp?v=studio-series" width="1536" height="1024" loading="lazy" alt="">
+              </picture>
               <div class="feature-copy wrap">
                 <h2 class="lunch-title" id="mix-title">Комплекс «Микс»</h2>
                 <button class="feature-price" data-action="set" data-id="mix" aria-label="Собрать комплекс «Микс» за 350 ₽">350 ₽</button>
               </div>
             </section>
             <section class="feature-slide daily-feature" aria-labelledby="pick-name">
-              <img class="feature-photo" id="pick-photo" width="1500" height="1835" alt="">
+              <picture>
+                <source media="(max-width: 650px)">
+                <img class="feature-photo" id="pick-photo" style="filter: var(--tabletop-filter, url(#daily-tabletop))" alt="">
+              </picture>
               <div class="feature-copy wrap">
                 <div class="feature-heading"><p id="pick-category"></p><h2 id="pick-name"></h2></div>
                 <button class="feature-price" id="daily-pick" data-action="dish"></button>
               </div>
             </section>
             <section class="feature-slide breakfast-feature" aria-labelledby="breakfast-title">
-              <img class="feature-photo" src="./public/assets/hero/breakfast.webp" width="1134" height="1387" loading="lazy" alt="Сырники с сахарной пудрой, овсяная каша с ягодами и чай">
+              <picture>
+                <source media="(max-width: 650px)" srcset="./public/assets/hero/mobile/breakfast.webp?v=studio-series">
+                <img class="feature-photo" src="./public/assets/hero/breakfast.webp?v=studio-series" width="1536" height="1024" loading="lazy" alt="Сырники со сметаной, овсяная каша с ягодами и чай">
+              </picture>
               <div class="feature-copy wrap">
                 <h2 class="feature-heading" id="breakfast-title">Завтраки до&nbsp;12:00</h2>
                 <button class="feature-price" data-action="all-dishes" data-id="breakfast" aria-haspopup="dialog">Меню завтраков</button>
+              </div>
+            </section>
+            <section class="feature-slide pizza-feature" aria-labelledby="pizza-title">
+              <picture>
+                <source media="(max-width: 650px)" srcset="./public/assets/hero/mobile/pitstsa-domashnyaya.webp?v=studio-series">
+                <img class="feature-photo" src="./public/assets/hero/pitstsa-domashnyaya.webp?v=studio-series" width="1536" height="1024" loading="lazy" alt="">
+              </picture>
+              <div class="feature-copy wrap">
+                <div class="feature-heading"><p>Новое блюдо</p><h2 id="pizza-title">Пицца «Домашняя»</h2></div>
+                <button class="feature-price" data-action="dish" data-id="pitstsa-domashnyaya" aria-haspopup="dialog">О пицце</button>
               </div>
             </section>
           </div>
@@ -112,6 +143,9 @@
               <span class="highlight-track" aria-hidden="true"></span>
             </button>
             <button data-action="highlight" data-index="3" aria-label="Завтраки до 12:00" aria-pressed="false">
+              <span class="highlight-track" aria-hidden="true"></span>
+            </button>
+            <button data-action="highlight" data-index="4" aria-label="Новое блюдо — пицца «Домашняя»" aria-pressed="false">
               <span class="highlight-track" aria-hidden="true"></span>
             </button>
           </div>

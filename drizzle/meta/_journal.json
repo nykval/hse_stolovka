@@ -15,6 +15,20 @@
       "when": 1795810757497,
       "tag": "0001_pickup_campus",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795877582914,
+      "tag": "0002_pickup_code",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795878782235,
+      "tag": "0003_order_cells",
+      "breakpoints": true
     }
   ]
 }

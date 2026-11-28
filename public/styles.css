@@ -85,6 +85,9 @@ summary:focus-visible {
   outline: 3px solid #234b9b;
   outline-offset: 3px;
 }
+html.pointer-input :is(button, [tabindex="-1"]):focus {
+  outline: none;
+}
 button:disabled {
   opacity: 0.5;
   cursor: default;
@@ -465,8 +468,13 @@ p {
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   color: var(--cover-type);
 }
+.set-heading,
+.set-photo {
+  border-radius: 0 0 16px 16px;
+}
 .set-heading {
   position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -500,7 +508,6 @@ p {
   height: 100%;
   min-height: 0;
   aspect-ratio: 3 / 2;
-  border-radius: 0 0 16px 16px;
   object-fit: cover;
 }
 .set-description {
@@ -1461,6 +1468,12 @@ p {
   font-size: 0.82rem;
   margin: 0 24px 6px 0;
 }
+.ticket-cell {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 1.25rem;
+}
 .ticket-pickup {
   display: flex;
   justify-content: space-between;
@@ -1495,7 +1508,7 @@ p {
   padding: 0;
   margin: 22px 0 9px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .order-progress li {
   position: relative;
@@ -1508,24 +1521,18 @@ p {
   font-size: 0.75rem;
   line-height: 1.25;
 }
-.order-progress li:before {
+.order-progress li:not(:last-child)::before {
   content: "";
   position: absolute;
   height: 2px;
-  background: var(--line);
-  left: 0;
-  width: 100%;
+  background-color: var(--line);
+  left: calc(50% + 10px);
+  width: calc(100% - 20px);
   top: 9px;
+  border-radius: 1px;
 }
-.order-progress li:first-child:before {
-  left: 50%;
-  width: 50%;
-}
-.order-progress li:last-child:before {
-  width: 50%;
-}
-.order-progress li.done:before {
-  background: #234b9b;
+.order-progress li.done::before {
+  background-color: var(--blue);
 }
 .order-progress i {
   position: relative;
@@ -1537,13 +1544,12 @@ p {
   background: var(--wash);
   border: 3px solid var(--surface);
 }
-.order-progress .done i,
-.order-progress .now i {
+.order-progress .done i {
   background: var(--tint);
   color: var(--ink);
 }
 .order-progress .now i {
-  box-shadow: 0 0 0 1px #234b9b;
+  background: var(--blue);
 }
 .order-progress .now {
   font-weight: 650;
@@ -2039,7 +2045,7 @@ body:has(#customer:not([hidden])) {
   padding-top: 0;
 }
 .feature-deck {
-  --feature-height: clamp(385px, 46vw, 800px);
+  --feature-height: clamp(385px, 54vw, 950px);
   --feature-nav-padding: clamp(6px, 1.4svh, 12px);
   --safe-top: env(safe-area-inset-top, 0px);
   position: relative;
@@ -2109,9 +2115,38 @@ body:has(#customer:not([hidden])) {
   --feature-shade: 43 22 67;
   background: rgb(var(--feature-shade));
 }
+.daily-feature {
+  --feature-accent: #185735;
+  --feature-shade: 9 45 26;
+  background: rgb(var(--feature-shade));
+}
+.daily-feature:has(source[srcset]) {
+  --tabletop-filter: none;
+}
+.daily-feature[data-id="ovoshchnoe-ragu-s-kabachkami"] {
+  --feature-accent: #fff3db;
+}
+.daily-feature[data-id="ovoshchnoe-ragu-s-kabachkami"] .feature-price {
+  color: #263e2e;
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgb(12 29 15 / 20%);
+}
 .breakfast-feature {
   --feature-shade: 64 34 6;
   background: rgb(var(--feature-shade));
+}
+.pizza-feature {
+  --feature-shade: 73 13 10;
+  --feature-accent: #fff5e9;
+  background: rgb(var(--feature-shade));
+}
+.pizza-feature .feature-price {
+  color: #661e17;
+}
+.feature-slide > picture {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
 }
 .feature-slide::before {
   content: "";
@@ -2129,13 +2164,8 @@ body:has(#customer:not([hidden])) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 56%;
+  object-position: center 46%;
   pointer-events: none;
-}
-@media (min-width: 651px) {
-  :is(.lunch-feature, .breakfast-feature) .feature-photo {
-    object-position: center 60%;
-  }
 }
 .feature-copy {
   display: flex;
@@ -2395,8 +2425,11 @@ body:has(#customer:not([hidden])) {
   .feature-price:hover {
     background: var(--blue);
   }
-  .mix-feature .feature-price:hover {
+  :is(.mix-feature, .daily-feature) .feature-price:hover {
     background: color-mix(in srgb, var(--feature-accent) 78%, black);
+  }
+  .pizza-feature .feature-price:hover {
+    background: #ffdfcc;
   }
   .feature-location:hover strong {
     text-decoration: underline;
@@ -2405,27 +2438,27 @@ body:has(#customer:not([hidden])) {
 }
 @media (max-width: 650px) {
   .feature-deck {
-    --lunch-photo-width: clamp(max(100vw, 400px), 62svh, 125vw);
-    /* Reserve room for the title and price around the tallest lunch arrangement. */
-    --feature-height: clamp(calc(238px + .5 * var(--lunch-photo-width)), min(122.333vw, 65svh), 590px);
+    --feature-height: clamp(450px, 124vw, 740px);
     --highlight-pager-height: 42px;
   }
   .feature-nav {
     justify-items: center;
   }
+  .meal-highlights {
+    /* Safari extends a sticky surface's top color behind the status bar. */
+    position: sticky;
+    top: 0;
+  }
   .feature-slide::before {
-    background: linear-gradient(180deg, rgb(var(--feature-shade) / 80%), rgb(var(--feature-shade) / 62%) 22%, transparent 46%);
+    background: linear-gradient(180deg, rgb(var(--feature-shade)) calc(var(--safe-top) + 2px), rgb(var(--feature-shade) / 62%) 22%, transparent 46%);
   }
   .feature-photo {
+    object-position: center;
+  }
+  .daily-feature:not(:has(source[srcset])) .feature-photo {
     width: 125%;
     left: -23%;
-  }
-  :is(.lunch-feature, .breakfast-feature) .feature-photo {
-    width: var(--lunch-photo-width);
-    left: 50%;
-    transform: translateX(-50%);
-    /* The lower quarter of each portrait is empty tabletop beneath the plate. */
-    object-position: center calc(100% + max(0px, .30 * var(--lunch-photo-width) - 132px));
+    object-position: 50% 56%;
   }
   .feature-copy {
     justify-content: space-between;

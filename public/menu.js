@@ -23,6 +23,8 @@ var PeremenaCatalog = (() => {
   __export(catalogue_exports, {
     campuses: () => campuses,
     catalogForDay: () => catalogForDay,
+    cellsFullMessage: () => cellsFullMessage,
+    choosePickupCode: () => choosePickupCode,
     dateForMenu: () => dateForMenu,
     dateText: () => dateText,
     dayForDate: () => dayForDate,
@@ -30,13 +32,22 @@ var PeremenaCatalog = (() => {
     describeLine: () => describeLine,
     featured: () => featured,
     findCampus: () => findCampus,
+    firstFreeCell: () => firstFreeCell,
     formatNutrient: () => formatNutrient,
     heroPhotos: () => heroPhotos,
     labels: () => labels,
     lineKey: () => lineKey,
+    maxOrdersPerSlot: () => maxOrdersPerSlot,
     menu: () => menu_default,
     menuDatesForCampus: () => menuDatesForCampus,
+    mobileHeroPhotos: () => mobileHeroPhotos,
+    orderCodesFullMessage: () => orderCodesFullMessage,
+    orderProgress: () => orderProgress,
     photos: () => photos,
+    pickupCellCount: () => pickupCellCount,
+    readyAfter: () => readyAfter,
+    slotLimitMessage: () => slotLimitMessage,
+    slotStart: () => slotStart,
     slots: () => slots,
     statusNames: () => statusNames
   });
@@ -3432,6 +3443,42 @@ var PeremenaCatalog = (() => {
   ];
   function findCampus(id) {
     return campuses.find((campus) => campus.id === id);
+  }
+
+  // lib/order-progress.ts
+  var pickupCellCount = 24;
+  var cellsFullMessage = `Все ${pickupCellCount} ячейки в этом корпусе заняты. Попробуйте ещё раз, когда освободится ячейка.`;
+  var orderCodesFullMessage = "На этот день закончились номера заказов.";
+  var stageInterval = 1e4;
+  var preparingAfter = stageInterval;
+  var readyAfter = preparingAfter + stageInterval;
+  var collectedAfter = readyAfter + stageInterval;
+  function firstFreeCell(orders) {
+    const taken = new Set(orders.map((order) => order.pickupCell));
+    for (let cell = 1; cell <= pickupCellCount; cell++) {
+      if (!taken.has(cell)) return cell;
+    }
+    return null;
+  }
+  function orderProgress(order, now = Date.now()) {
+    let status = order.status;
+    let nextChangeIn = null;
+    if (status !== "collected") {
+      const age = now - order.createdAt;
+      if (age < preparingAfter) {
+        status = "received";
+        nextChangeIn = preparingAfter - age;
+      } else if (age < readyAfter) {
+        status = "preparing";
+        nextChangeIn = readyAfter - age;
+      } else if (!order.createdAt || age < collectedAfter) {
+        status = order.pickupCell == null ? "preparing" : "ready";
+        if (order.createdAt) nextChangeIn = collectedAfter - age;
+      } else {
+        status = "collected";
+      }
+    }
+    return { status, pickupCell: status === "ready" ? order.pickupCell : null, nextChangeIn };
   }
 
   // data/shabolovka-menu.json
@@ -7442,9 +7489,30 @@ var PeremenaCatalog = (() => {
   }
 
   // lib/menu.ts
-  var slots = Array.from({ length: 19 }, (_, i) => {
-    const minute = 11 * 60 + 30 + i * 15;
+  var pickupLetters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
+  function choosePickupCode(orders) {
+    const taken = new Set(orders.map((order) => order.pickupCode));
+    const count = pickupLetters.length * 90;
+    const start = crypto.getRandomValues(new Uint32Array(1))[0] % count;
+    for (let offset = 0; offset < count; offset++) {
+      const index = (start + offset) % count;
+      const code = pickupLetters[Math.floor(index / 90)] + "-" + (10 + index % 90);
+      if (!taken.has(code)) return code;
+    }
+    return null;
+  }
+  function clockTime(minute) {
     return String(Math.floor(minute / 60)).padStart(2, "0") + ":" + String(minute % 60).padStart(2, "0");
+  }
+  var slotMinutes = 15;
+  var maxOrdersPerSlot = 2;
+  var slotLimitMessage = `У вас уже есть ${maxOrdersPerSlot} заказа на это время. Выберите другой интервал.`;
+  function slotStart(slot) {
+    return slot.split("–", 1)[0];
+  }
+  var slots = Array.from({ length: 19 }, (_, i) => {
+    const start = 11 * 60 + 30 + i * slotMinutes;
+    return `${clockTime(start)}–${clockTime(start + slotMinutes)}`;
   });
   var featured = [
     "borscht",
@@ -7473,7 +7541,7 @@ var PeremenaCatalog = (() => {
     received: "Принят",
     preparing: "Готовится",
     ready: "Готов к выдаче",
-    collected: "Выдан"
+    collected: "Выдано"
   };
   function lineKey(line) {
     return [line.id, ...line.choices].join("|");
@@ -7511,6 +7579,7 @@ var PeremenaCatalog = (() => {
 
   // catalogue.js
   var photos = { "blinchik-s-myasom": "menu-1000/blinchik-s-myasom", "bliny-s-vishney": "menu-1000/bliny-s-vishney", "bliny-s-tvorogom": "menu-1000/bliny-s-tvorogom", "zapekanka-tvorozhnaya-s-kuragoy": "menu-1000/zapekanka-tvorozhnaya-s-kuragoy", "kasha-ovsyanaya-na-vode-s-yagodami": "menu-1000/kasha-ovsyanaya-na-vode-s-yagodami", "kasha-risovaya-molochnaya": "menu-1000/kasha-risovaya-molochnaya", "kesadilya-s-vetchinoy-syrom-pomidorami": "menu-1000/kesadilya-s-vetchinoy-syrom-pomidorami", "konvertik-iz-lavasha-s-syrom-i-zelenyu": "menu-1000/konvertik-iz-lavasha-s-syrom-i-zelenyu", "omlet-naturalnyy": "menu-1000/omlet-naturalnyy", "pitstsa-domashnyaya": "menu-1000/pitstsa-domashnyaya", "pitstsa-pepperoni": "menu-1000/pitstsa-pepperoni", "sosiska-v-lavashe": "menu-1000/sosiska-v-lavashe", "sosiska-zharenaya": "menu-1000/sosiska-zharenaya", "stripsy-kurinye": "menu-1000/stripsy-kurinye", "syrnik-tvorozhnyy-s-sakharnoy-pudroy": "menu-1000/syrnik-tvorozhnyy-s-sakharnoy-pudroy", "tost-krok-madam": "menu-1000/tost-krok-madam", "tost-s-vetchinoy-i-syrom": "menu-1000/tost-s-vetchinoy-i-syrom", "khot-dog-datskiy": "menu-1000/khot-dog-datskiy", "yaichnitsa-glazunya": "menu-1000/yaichnitsa-glazunya", "yaytso-otvarnoe": "menu-1000/yaytso-otvarnoe", "kefir-razlivnoy": "menu-1000/kefir-razlivnoy", "salat-grecheskiy-s-syrom-brynza": "menu-1000/salat-grecheskiy-s-syrom-brynza", "ruletiki-iz-vetchiny-s-syrom": "menu-1000/ruletiki-iz-vetchiny-s-syrom", "salat-vitaminnyy": "menu-1000/salat-vitaminnyy", "salat-duet-s-krabovymi-palochkami": "menu-1000/salat-duet-s-krabovymi-palochkami", "salat-iz-daykona-s-ogurtsom": "menu-1000/salat-iz-daykona-s-ogurtsom", "salat-osenniy-motiv": "menu-1000/salat-osenniy-motiv", "sup-delikatesnyy-s-kuritsey": "menu-1000/sup-delikatesnyy-s-kuritsey", "sup-pyure-ovoshchnoy": "menu-1000/sup-pyure-ovoshchnoy", "shchi-boyarskie-s-gribami": "menu-1000/shchi-boyarskie-s-gribami", "kotleta-kurinaya-gnezdyshko": "menu-1000/kotleta-kurinaya-gnezdyshko", "mintay-zharenyy-v-sukharyakh-panko": "menu-1000/mintay-zharenyy-v-sukharyakh-panko", "plov-s-tykvoy-i-ovoshchami": "menu-1000/plov-s-tykvoy-i-ovoshchami", "podzharka-iz-svininy": "menu-1000/podzharka-iz-svininy", "svinina-po-frantsuzski": "menu-1000/svinina-po-frantsuzski", "file-indeyki-otvarnoe": "menu-1000/file-indeyki-otvarnoe", "file-kurinoe-zapechennoe-s-ovoshchnym-zhyulenom": "menu-1000/file-kurinoe-zapechennoe-s-ovoshchnym-zhyulenom", "makarony-otvarnye-s-sousom-pesto": "menu-1000/makarony-otvarnye-s-sousom-pesto", "ovoshchi-na-paru-trio": "menu-1000/ovoshchi-na-paru-trio", "ris-otvarnoy": "menu-1000/ris-otvarnoy", "kompot-iz-sukhofruktov": "menu-1000/kompot-iz-sukhofruktov", "kompot-iz-yablok-s-karkade": "menu-1000/kompot-iz-yablok-s-karkade", "chay-v-assortimente": "menu-1000/chay-v-assortimente", "wheat-bread": "menu-1000/wheat-bread", "rye-bread": "menu-1000/rye-bread", "ruletiki-iz-lavasha-s-syrom": "menu-1000/ruletiki-iz-lavasha-s-syrom", "salat-iz-zapechennoy-svekly-s-ogurtsom": "menu-1000/salat-iz-zapechennoy-svekly-s-ogurtsom", "salat-iz-kinoa-s-pomidorami": "menu-1000/salat-iz-kinoa-s-pomidorami", "salat-tsezar-s-kuritsey": "menu-1000/salat-tsezar-s-kuritsey", "bulon-govyazhiy-s-zelenyu-i-grenkami": "menu-1000/bulon-govyazhiy-s-zelenyu-i-grenkami", "minestrone-s-fasolyu": "menu-1000/minestrone-s-fasolyu", "sup-kharcho-s-govyadinoy": "menu-1000/sup-kharcho-s-govyadinoy", "tefteli-myasnye-v-tomatnom-souse": "menu-1000/tefteli-myasnye-v-tomatnom-souse", "buzhenina-pripushchennaya-s-ovoshchami": "menu-1000/buzhenina-pripushchennaya-s-ovoshchami", "yazyk-otvarnoy": "menu-1000/yazyk-otvarnoy", "kuritsa-v-smetannom-souse-s-pesto": "menu-1000/kuritsa-v-smetannom-souse-s-pesto", "kotleta-kamchatskaya": "menu-1000/kotleta-kamchatskaya", "kartofelnye-draniki": "menu-1000/kartofelnye-draniki", "file-indeyki-zapechennoe-s-gribami": "menu-1000/file-indeyki-zapechennoe-s-gribami", "grechka-otvarnaya": "menu-1000/grechka-otvarnaya", "kartofelnoe-pyure": "menu-1000/kartofelnoe-pyure", "kapusta-brokkoli-na-paru": "menu-1000/kapusta-brokkoli-na-paru", "kompot-iz-klubniki": "menu-1000/kompot-iz-klubniki", "napitok-iz-tsitrusovykh": "menu-1000/napitok-iz-tsitrusovykh", "salat-iz-kvashenoy-kapusty-s-zelenym-lukom": "menu-1000/salat-iz-kvashenoy-kapusty-s-zelenym-lukom", "salat-krabovyy": "menu-1000/salat-krabovyy", "salat-berlinskiy-s-vetchinoy": "menu-1000/salat-berlinskiy-s-vetchinoy", "bulon-kurinyy-s-zelenyu-i-grenkami": "menu-1000/bulon-kurinyy-s-zelenyu-i-grenkami", "sup-gorokhovyy-s-kopchenostyami": "menu-1000/sup-gorokhovyy-s-kopchenostyami", "sup-pyure-iz-tykvy-i-tsvetnoy-kapusty-postnyy": "menu-1000/sup-pyure-iz-tykvy-i-tsvetnoy-kapusty-postnyy", "gorbusha-zapechennaya-s-ovoshchami-i-syrom": "menu-1000/gorbusha-zapechennaya-s-ovoshchami-i-syrom", "zharkoe-iz-kartofelya-s-gribami": "menu-1000/zharkoe-iz-kartofelya-s-gribami", "kotleta-poltavskaya": "menu-1000/kotleta-poltavskaya", "pechen-govyazhya-po-stroganovski": "menu-1000/pechen-govyazhya-po-stroganovski", "steyk-iz-svininy-na-grile": "menu-1000/steyk-iz-svininy-na-grile", "file-kurinoe-zapechennoe-s-vetchinoy-pod-syrom": "menu-1000/file-kurinoe-zapechennoe-s-vetchinoy-pod-syrom", "file-kurinoe-otvarnoe-s-ovoshchami": "menu-1000/file-kurinoe-otvarnoe-s-ovoshchami", "mintay-pod-marinadom": "menu-1000/mintay-pod-marinadom", "kapusta-tushenaya": "menu-1000/kapusta-tushenaya", "zapechennyy-kartofel-bebi": "menu-1000/zapechennyy-kartofel-bebi", "ptitim-otvarnoy": "menu-1000/ptitim-otvarnoy", "kompot-iz-yablok": "menu-1000/kompot-iz-yablok", "napitok-iz-plodov-shipovnika": "menu-1000/napitok-iz-plodov-shipovnika", "salat-s-kuritsey-fasolyu-i-gribami": "menu-1000/salat-s-kuritsey-fasolyu-i-gribami", "salat-iz-daykona-s-morkovyu-i-zelenym-lukom": "menu-1000/salat-iz-daykona-s-morkovyu-i-zelenym-lukom", "salat-seld-pod-shuboy": "menu-1000/salat-seld-pod-shuboy", "salat-vitaminnyy-miks": "menu-1000/salat-vitaminnyy-miks", "ukha-norvezhskaya-s-gorbushey": "menu-1000/ukha-norvezhskaya-s-gorbushey", "shchi-zelenye-so-shpinatom-i-kuritsey": "menu-1000/shchi-zelenye-so-shpinatom-i-kuritsey", "lapsha-soba-s-ovoshchami": "menu-1000/lapsha-soba-s-ovoshchami", "kotleta-po-milanski": "menu-1000/kotleta-po-milanski", "mintay-zapechennyy-s-brokkoli-i-syrom": "menu-1000/mintay-zapechennyy-s-brokkoli-i-syrom", "svinina-po-kitayski": "menu-1000/svinina-po-kitayski", "file-kurinoe-v-klyare": "menu-1000/file-kurinoe-v-klyare", "kabachki-zharenye-s-pertsem-i-pomidorami": "menu-1000/kabachki-zharenye-s-pertsem-i-pomidorami", "ris-s-karri": "menu-1000/ris-s-karri", "spagetti-otvarnye": "menu-1000/spagetti-otvarnye", "kompot-iz-vishni": "menu-1000/kompot-iz-vishni", "achuchuk": "menu-1000/achuchuk", "salat-berlinskiy": "menu-1000/salat-berlinskiy", "salat-nesvizhskiy": "menu-1000/salat-nesvizhskiy", "salat-pokrovskiy": "menu-1000/salat-pokrovskiy", "borscht": "menu-1000/borscht", "chicken-noodles": "menu-1000/chicken-noodles", "lentil-soup": "menu-1000/lentil-soup", "bedro-kurinoe-otvarnoe": "menu-1000/bedro-kurinoe-otvarnoe", "moscow-cutlet": "menu-1000/moscow-cutlet", "kotleta-rybnaya-nezhenka-gorbusha-mintay": "menu-1000/kotleta-rybnaya-nezhenka-gorbusha-mintay", "kurinye-serdechki-v-slivochnom-souse": "menu-1000/kurinye-serdechki-v-slivochnom-souse", "green-lobio": "menu-1000/green-lobio", "turkey-julienne": "menu-1000/turkey-julienne", "dill-potatoes": "menu-1000/dill-potatoes", "pasta": "menu-1000/pasta", "vegetable-saute": "menu-1000/vegetable-saute", "apricot-compote": "menu-1000/apricot-compote", "kompot-iz-yagodnoy-smesi": "menu-1000/kompot-iz-yagodnoy-smesi", "salat-iz-svekly-s-chernoslivom": "menu-1000/salat-iz-svekly-s-chernoslivom", "salat-kubanskiy-ovoshchnoy": "menu-1000/salat-kubanskiy-ovoshchnoy", "rassolnik-s-kuritsey": "menu-1000/rassolnik-s-kuritsey", "shchi-iz-svezhey-kapusty": "menu-1000/shchi-iz-svezhey-kapusty", "bitochek-kurinyy-na-paru": "menu-1000/bitochek-kurinyy-na-paru", "kotleta-myasnaya-osobaya": "menu-1000/kotleta-myasnaya-osobaya", "kuritsa-v-slivochnom-souse": "menu-1000/kuritsa-v-slivochnom-souse", "ovoshchnoe-ragu-s-kabachkami": "menu-1000/ovoshchnoe-ragu-s-kabachkami", "file-kurinoe-brizol": "menu-1000/file-kurinoe-brizol", "grechka-s-gribami": "menu-1000/grechka-s-gribami", "fasol-struchkovaya-s-kunzhutom": "menu-1000/fasol-struchkovaya-s-kunzhutom", "kartofel-po-derevenski-dolkami": "menu-1000/kartofel-po-derevenski-dolkami", "kompot-iz-grush": "menu-1000/kompot-iz-grush", "napitok-iz-karkade": "menu-1000/napitok-iz-karkade", "cream-soup-yellow-lentils": "menu-1000/cream-soup-yellow-lentils", "chicken-mustard-cream": "menu-1000/chicken-mustard-cream", "buckwheat-mushrooms-thyme": "menu-1000/buckwheat-mushrooms-thyme", "beet-salad-horseradish": "menu-1000/beet-salad-horseradish", "pumpkin-apricot-pilaf": "menu-1000/pumpkin-apricot-pilaf", "lemon-curd-blini": "menu-1000/lemon-curd-blini", "shab-sendvich-s-kuritsey": "menu-1000/shab-sendvich-s-kuritsey", "shab-sendvich-s-vetchinoy-i-syrom": "menu-1000/shab-sendvich-s-vetchinoy-i-syrom", "shab-fruktovyy-stakanchik": "menu-1000/shab-fruktovyy-stakanchik", "shab-sup-molochnyy-vermishelevyy": "menu-1000/shab-sup-molochnyy-vermishelevyy", "shab-tost-s-vetchinoy-i-yaytsom": "menu-1000/shab-tost-s-vetchinoy-i-yaytsom", "shab-sosiska-kurinaya-gril": "menu-1000/shab-sosiska-kurinaya-gril", "shab-syrnik-tvorozhnyy": "menu-1000/shab-syrnik-tvorozhnyy", "shab-naggetsy-kurinye": "menu-1000/shab-naggetsy-kurinye", "shab-tvorog-s-yagodami": "menu-1000/shab-tvorog-s-yagodami", "shab-shaurma-s-kuritsey": "menu-1000/shab-shaurma-s-kuritsey", "shab-desert-tvorozhnyy-s-myusli-i-yagodami": "menu-1000/shab-desert-tvorozhnyy-s-myusli-i-yagodami", "shab-kasha-druzhba-molochnaya": "menu-1000/shab-kasha-druzhba-molochnaya", "shab-breakfast-salat-tsezar-s-kuritsey": "menu-1000/salat-tsezar-s-kuritsey", "shab-breakfast-salat-grecheskiy-s-syrom-brynza": "menu-1000/salat-grecheskiy-s-syrom-brynza", "shab-kesadilya-s-vetchinoy-i-syrom": "menu-1000/kesadilya-s-vetchinoy-syrom-pomidorami", "shab-kurinoe-file-brizol": "menu-1000/file-kurinoe-brizol", "shab-chay-chernyy-chay-zelenyy-pak-0-02-g": "menu-1000/chay-v-assortimente", "shab-wheat-bread-two": "menu-1000/wheat-bread", "shab-rye-bread-two": "menu-1000/rye-bread", "shab-blinchik-s-vishney": "menu-1000/bliny-s-vishney", "shab-kartofel-bebi-zapechennyy": "menu-1000/zapechennyy-kartofel-bebi", "shab-kompot-iz-vishni-s-m": "menu-1000/kompot-iz-vishni", "shab-lapsha-soba-s-ovoshchami-200g": "menu-1000/lapsha-soba-s-ovoshchami", "shab-kotleta-osobaya-myasnaya": "menu-1000/kotleta-myasnaya-osobaya", "shab-kartofel-po-derevenski-dolki": "menu-1000/kartofel-po-derevenski-dolkami" };
-  var heroPhotos = ["beet-salad-horseradish", "bliny-s-vishney", "breakfast", "buckwheat-mushrooms-thyme", "chicken-mustard-cream", "cream-soup-yellow-lentils", "fix", "gorbusha-zapechennaya-s-ovoshchami-i-syrom", "green-lobio", "lemon-curd-blini", "mix", "ovoshchnoe-ragu-s-kabachkami", "pumpkin-apricot-pilaf", "svinina-po-kitayski", "tefteli-myasnye-v-tomatnom-souse"];
+  var heroPhotos = ["beet-salad-horseradish", "bliny-s-vishney", "breakfast", "buckwheat-mushrooms-thyme", "chicken-mustard-cream", "cream-soup-yellow-lentils", "fix", "gorbusha-zapechennaya-s-ovoshchami-i-syrom", "green-lobio", "lemon-curd-blini", "mix", "ovoshchnoe-ragu-s-kabachkami", "pitstsa-domashnyaya", "pumpkin-apricot-pilaf", "svinina-po-kitayski", "tefteli-myasnye-v-tomatnom-souse"];
+  var mobileHeroPhotos = ["breakfast", "fix", "mix", "ovoshchnoe-ragu-s-kabachkami", "pitstsa-domashnyaya"];
   return __toCommonJS(catalogue_exports);
 })();

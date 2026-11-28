@@ -7,6 +7,7 @@
     labels,
     photos,
     heroPhotos,
+    mobileHeroPhotos = [],
     featured,
     slots,
     statusNames,
@@ -44,15 +45,22 @@
   const assetRoot = new URL("./assets/food/", siteIcon);
   const picture = (id) => photos[id] ? new URL(photos[id] + ".webp", assetRoot).href : siteIcon;
   const setPicture = (id) => new URL("../" + id + "-lunch.webp", assetRoot).href;
-  const heroPicture = (id) => heroPhotos.includes(id)
-    ? new URL("../hero/" + id + ".webp", assetRoot).href
-    : picture(id);
+  const heroPicture = (id, directory = "") =>
+    new URL("../hero/" + directory + id + ".webp?v=studio-series", assetRoot).href;
   const dialog = $("dialog"),
     content = $("#sheet-content"),
     sheetHandle = $(".sheet-handle"),
     search = $("#search");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const mobileSheet = matchMedia("(max-width: 650px)");
+  // A dialog opened by touch can still receive :focus-visible in Safari.
+  document.addEventListener("pointerdown", () => {
+    document.documentElement.classList.add("pointer-input");
+  }, true);
+  document.addEventListener("keydown", (event) => {
+    if (!event.metaKey && !event.altKey && !event.ctrlKey)
+      document.documentElement.classList.remove("pointer-input");
+  }, true);
   const scrollBehavior = () => reducedMotion.matches ? "instant" : "smooth";
   const categoryNames = {
     ...labels,
@@ -107,20 +115,18 @@
   const favoriteIds = read("favorites", []);
   const favorites = new Set(Array.isArray(favoriteIds) ? favoriteIds : []);
   let dishOrigin = null;
-  const now = new Intl.DateTimeFormat("ru-RU", {
-    timeZone: "Europe/Moscow",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date());
-  const defaultSlot = slots.find((s) => s > now) || "12:00";
   let savedSlots = read(campusKey("pickup-times"), {}) || {};
   let campusOrigin = "";
   let campusPreview = campus, campusMap = null, campusPhotoIndex = 0;
   const campusAssets = new URL("../campuses/", assetRoot);
   const slotForDay = () =>
-    slots.includes(savedSlots[day.date]) ? savedSlots[day.date] : defaultSlot;
-  let slot = slotForDay(),
-    category = "today",
+    slots.includes(savedSlots[day.date]) ? savedSlots[day.date] : "";
+  function saveSlot(slot) {
+    if (slot) savedSlots[day.date] = slot;
+    else delete savedSlots[day.date];
+    write(campusKey("pickup-times"), savedSlots);
+  }
+  let category = "today",
     catalogCategory = "today",
     panel = "",
     selectedId = "",
@@ -152,6 +158,9 @@
   const meal = (id) => day.sets.find((s) => s.id === id);
   const keyAttr = (key) => esc(key);
   const numberLabel = (n) => Number(n).toLocaleString("ru-RU");
+  const orderNumber = (order) => esc(order.pickupCode ?? numberLabel(order.number));
+  const cellLabel = (order) => order.status === "ready" && order.pickupCell
+    ? "Ячейка № " + order.pickupCell : "";
   const normalize = (text) =>
     text.toLocaleLowerCase("ru").replaceAll("ё", "е").trim();
   function toast(text) {
@@ -177,6 +186,7 @@
       if (!qty) carts[day.date] = lines().filter((l) => l !== current);
     } else if (qty && describeLine(day, { ...line, qty }))
       lines().push({ ...line, qty });
+    if (!lines().length) saveSlot("");
     write(campusKey("carts"), carts);
     updateCartCount(true);
     for (const button of document.querySelectorAll(
@@ -189,7 +199,10 @@
     if (panel === "dish") renderDish();
   }
   function dishPurchase(d, detail = false) {
-    if (!available.has(d.id)) return '<span class="sold-out">Закончилось</span>';
+    if (!available.has(d.id)) {
+      const label = d.category === "breakfast" ? "Закончились" : "Закончилось";
+      return `<span class="sold-out">${label}</span>`;
+    }
     const qty = lines().find((line) => line.id === d.id)?.qty || 0;
     const control = detail && !qty
       ? `<button class="primary" data-action="plus" data-key="${esc(d.id)}">В корзину</button>`
@@ -210,6 +223,9 @@
     if (d.category === "bread" || d.id === "chay-v-assortimente") return 110;
     const i = featured.indexOf(d.id);
     return i >= 0 ? i : photos[d.id] ? 50 : 100;
+  }
+  function compareDishes(a, b) {
+    return Number(available.has(b.id)) - Number(available.has(a.id)) || rank(a) - rank(b);
   }
   const plurals = new Intl.PluralRules("ru");
   function dishCount(n) {
@@ -265,6 +281,7 @@
       day.items.find((d) => d.price !== null && dailyPicks.has(d.id)) ||
       day.items.find((d) => d.price !== null && photos[d.id]) ||
       day.items.find((d) => d.price !== null);
+    if (pick) $("#daily-tabletop-swatch").dataset.id = photos[pick.id]?.split("/").pop() || pick.id;
     for (const dailySlide of highlights.querySelectorAll(".daily-feature")) {
       dailySlide.hidden = !pick;
       if (!pick) continue;
@@ -273,7 +290,10 @@
       dailyPick.dataset.id = pick.id;
       dailyPick.setAttribute("aria-label", "Подробнее: " + pick.name + ", " + portion(pick) + ", " + pick.price + " ₽");
       const photo = dailySlide.querySelector(".feature-photo");
-      const src = heroPicture(pick.id);
+      const source = dailySlide.querySelector("source");
+      if (mobileHeroPhotos.includes(pick.id)) source.srcset = heroPicture(pick.id, "mobile/");
+      else source.removeAttribute("srcset");
+      const src = heroPhotos.includes(pick.id) ? heroPicture(pick.id) : picture(pick.id);
       if (photo.src !== src) photo.src = src;
       dailySlide.querySelector(".feature-heading p").textContent = "Блюдо дня · " + dateText(day.date);
       dailySlide.querySelector("h2").textContent = pick.name;
@@ -310,7 +330,6 @@
   }
   function refreshMenuDay() {
     loadMenuDay();
-    slot = slotForDay();
     pending = null;
     renderMenuDates();
     renderHighlights();
@@ -329,13 +348,14 @@
       chip.setAttribute("aria-pressed", String(chip.dataset.id === category));
     const query = normalize(search.value);
     $('[data-action="clear"]').hidden = !search.value;
-    const results = Array.from(available, dish)
+    const results = Array.from(catalog.values())
       .filter(
         (d) =>
           (category === "today" || category === d.category) &&
+          (category === "breakfast" || available.has(d.id)) &&
           normalize(d.name).includes(query),
       )
-      .sort((a, b) => rank(a) - rank(b));
+      .sort(compareDishes);
     const info = $("#result-info");
     info.hidden = !query;
     info.textContent = query
@@ -447,7 +467,7 @@
       cancelEdit();
     } else if (panel === "repeat") {
       e.preventDefault();
-      renderReceipt(receipt);
+      openReceipt(receipt);
     }
   });
   dialog.addEventListener("click", (e) => {
@@ -1158,6 +1178,7 @@
       </div></li>`;
   }
   function cartPickup() {
+    const slot = slotForDay();
     const options = slots.map((time) =>
       `<button type="button" role="option" tabindex="-1" aria-selected="${time === slot}" value="${time}">${time}${icon("check", 15)}</button>`
     ).join("");
@@ -1168,11 +1189,11 @@
         <span class="cart-place-next">${icon("back", 14)}</span>
       </button>
       <div class="cart-schedule"><div class="cart-date">${icon("calendar", 20)}<span><small>${esc(day.weekday)}</small><b>${dateText(day.date)}</b></span></div>
-        <div class="cart-slot"><label id="cart-time-label" for="slot">Время</label>
+        <div class="cart-slot"><label id="cart-time-label" for="slot">Время <span aria-hidden="true">*</span></label>
           <button type="button" id="slot" popovertarget="cart-times" aria-haspopup="listbox" aria-expanded="false" aria-controls="cart-times" aria-labelledby="cart-time-label cart-time-value">
-            <span id="cart-time-value">${slot}</span>${icon("down", 13)}
+            <span id="cart-time-value">${slot || "Выбрать"}</span>${icon("down", 13)}
           </button>
-          <div id="cart-times" class="cart-times" popover="auto" role="listbox" aria-labelledby="cart-time-label">${options}</div>
+          <div id="cart-times" class="cart-times" popover="auto" role="listbox" aria-required="true" aria-labelledby="cart-time-label">${options}</div>
         </div>
       </div></section>`;
   }
@@ -1202,7 +1223,7 @@
     });
     list.addEventListener("toggle", (event) => {
       if (event.newState !== "open") return;
-      const option = selected();
+      const option = selected() || list.firstElementChild;
       option.focus({ preventScroll: true });
       option.scrollIntoView({ block: "nearest" });
     });
@@ -1231,12 +1252,14 @@
     list.addEventListener("click", (event) => {
       const option = event.target.closest('[role="option"]');
       if (!option || busy) return;
-      selected().setAttribute("aria-selected", "false");
-      slot = option.value;
+      selected()?.setAttribute("aria-selected", "false");
+      const error = $("#checkout-error");
+      if (error && option.value !== slotForDay()) error.hidden = true;
+      saveSlot(option.value);
       option.setAttribute("aria-selected", "true");
-      $("#cart-time-value").textContent = slot;
-      savedSlots[day.date] = slot;
-      write(campusKey("pickup-times"), savedSlots);
+      $("#cart-time-value").textContent = option.value;
+      const submit = $('[data-action="submit"]');
+      if (submit) submit.disabled = false;
       list.hidePopover();
       trigger.focus({ preventScroll: true });
     });
@@ -1260,7 +1283,7 @@
     const checkout = items.length
       ? `<div class="cart-total"><span>Итого</span><b aria-live="polite" aria-atomic="true" id="cart-total">${numberLabel(sum(items))} ₽</b></div>
           <p class="error" role="alert" id="checkout-error" hidden></p>
-          <button class="primary" data-action="submit">Оформить учебный заказ</button>`
+          <button class="primary" data-action="submit" ${slotForDay() ? "" : "disabled"}>Оформить заказ</button>`
       : `<button class="primary" data-action="menu">Выбрать блюда</button>`;
     show("cart", "Корзина", `<header class="cart-header"><h2>Корзина</h2></header>
       <div class="cart-scroll">${cartPickup()}${body}</div><footer class="cart-footer">${checkout}</footer>`);
@@ -1279,9 +1302,13 @@
   const pickupHints = {
     received: "Кухня получила ваш учебный заказ.",
     preparing: "Обед готовится. Здесь появится отметка о готовности.",
-    ready: "Покажите номер заказа на учебной выдаче.",
+    ready: "Заберите заказ из указанной ячейки.",
     collected: "Заказ выдан.",
   };
+  function openReceipt(order) {
+    renderReceipt(order);
+    loadHistory();
+  }
   function renderReceipt(order) {
     receipt = order;
     const place = orderCampus(order);
@@ -1296,8 +1323,9 @@
     show(
       "receipt",
       "Ваш заказ",
-      pad(`<article class="order-ticket"><p class="ticket-label">${icon("history", 15)} Учебный заказ</p><h2>Заказ № ${numberLabel(order.number)}</h2>
+      pad(`<article class="order-ticket"><p class="ticket-label">${icon("history", 15)} Учебный заказ</p><h2>Заказ № ${orderNumber(order)}</h2>
       <div class="ticket-pickup"><div><span>Получение</span><b>${esc(order.slot)}</b></div><div><span>${dateText(order.date, true)}</span><b>${esc(place.address)}</b></div></div><p class="ticket-directions">${icon("pin", 14)} ${esc(place.directions)}</p>
+      ${cellLabel(order) ? `<p class="ticket-cell"><strong>${esc(cellLabel(order))}</strong></p>` : ""}
       </article><ol class="order-progress" aria-label="Статус заказа">${progress}</ol><p class="pickup-hint" role="status">${esc(pickupHints[order.status])}</p>
       <div class="summary-lines">${order.lines.map((l) => `<div><span>${esc(l.name)} × ${l.qty}</span><b>${l.qty * l.price} ₽</b></div>`).join("")}</div>
       <div class="total"><span>Итого</span><b>${order.total} ₽</b></div>
@@ -1335,7 +1363,7 @@
       "Повторить заказ",
       pad(
         heading("history", dateText(day.date, true), "Повторить заказ") +
-          `<p class="body-copy">Из заказа № ${numberLabel(receipt.number)} в корзину на ${dateText(day.date)}. Корпус — ${esc(campus.address)}.</p>
+          `<p class="body-copy">Из заказа № ${orderNumber(receipt)} в корзину на ${dateText(day.date)}. Корпус — ${esc(campus.address)}.</p>
       <div class="summary-lines">${additions.map((l) => `<div><span>${esc(l.name)} × ${l.qty}</span><b>${l.qty * l.price} ₽</b></div>`).join("")}</div>
       ${unavailable.length ? `<div class="repeat-unavailable"><h3>Пропустим при повторе</h3><ul>${unavailable.map((name) => `<li>${name}</li>`).join("")}</ul></div>` : ""}
       <div class="receipt-actions"><button class="secondary" data-action="back-receipt">К заказу</button>${additions.length ? `<button class="primary" data-action="apply-repeat">В корзину · ${total} ₽</button>` : '<button class="primary" data-action="menu">Открыть меню</button>'}</div>`,
@@ -1359,7 +1387,8 @@
     ].join("-");
   }
   async function checkout() {
-    if (busy || !lines().length) return;
+    const slot = slotForDay();
+    if (busy || !slot || !lines().length) return;
     busy = true;
     const button = $('[data-action="submit"]'),
       error = $("#checkout-error");
@@ -1386,22 +1415,31 @@
         campusId: campus.id,
         requestId: pending.key,
       });
+      if (result.error) {
+        error.textContent = result.error;
+        error.hidden = false;
+        return;
+      }
       carts[day.date] = [];
+      saveSlot("");
       write(campusKey("carts"), carts);
       pending = null;
       write(campusKey(orders.local ? "pending-local" : "pending"), null);
       renderMenu();
       renderReceipt(result);
+      scheduleOrderRefresh([result]);
     } catch {
       error.textContent = orders.local
         ? "Браузер не смог сохранить заказ. Разрешите локальное хранилище и повторите попытку."
         : "Не удалось подтвердить заказ. Проверьте соединение и повторите попытку.";
       error.hidden = false;
-      button.disabled = false;
-      button.textContent = "Оформить учебный заказ";
-      $("#slot").disabled = false;
     } finally {
       busy = false;
+      if (panel === "cart") {
+        button.disabled = false;
+        button.textContent = "Оформить заказ";
+        $("#slot").disabled = false;
+      }
     }
   }
   function renderCatalog() {
@@ -1409,7 +1447,7 @@
     const title = allCategories ? "Все блюда" : categoryNames[catalogCategory];
     const items = Array.from(catalog.values())
       .filter((d) => allCategories || d.category === catalogCategory)
-      .sort((a, b) => Number(available.has(b.id)) - Number(available.has(a.id)) || rank(a) - rank(b));
+      .sort(compareDishes);
     show("catalog", title, pad(`<h2>${esc(title)}</h2><div class="cards">${items.map(card).join("")}</div>`));
   }
   function renderFavorites() {
@@ -1420,6 +1458,15 @@
     show("favorites", "Избранное", pad("<h2>Избранное</h2>" + feed));
   }
   let history = [];
+  let orderRefreshTimer;
+  function scheduleOrderRefresh(list) {
+    clearTimeout(orderRefreshTimer);
+    let delay = Infinity;
+    for (const order of list) {
+      if (Number.isFinite(order.nextChangeIn)) delay = Math.min(delay, order.nextChangeIn);
+    }
+    if (Number.isFinite(delay)) orderRefreshTimer = setTimeout(refresh, delay);
+  }
   async function loadHistory(open = false) {
     if (open)
       show(
@@ -1431,12 +1478,14 @@
     try {
       const list = await orders.list();
       if (version !== refreshVersion || !dialog.open) return;
+      scheduleOrderRefresh(list);
       const unchanged =
-        !open && JSON.stringify(history) === JSON.stringify(list);
+        !open && list.length === history.length && list.every((order, i) =>
+          order.number === history[i].number && order.status === history[i].status && order.pickupCell === history[i].pickupCell);
       history = list;
       if (panel === "receipt") {
         const fresh = list.find((o) => o.number === receipt.number);
-        if (fresh && fresh.status !== receipt.status) renderReceipt(fresh);
+        if (fresh && (fresh.status !== receipt.status || fresh.pickupCell !== receipt.pickupCell)) renderReceipt(fresh);
         return;
       }
       if (
@@ -1445,7 +1494,7 @@
       )
         return;
       const listHtml = list.length
-        ? `<div class="history-list">${list.map((o) => `<button data-action="receipt" data-id="${o.number}"><span><b>Заказ № ${numberLabel(o.number)}</b><small>${dateText(o.date)} · ${esc(o.slot)}</small><small>${esc(orderCampus(o).address)}</small></span><span><b>${o.total} ₽</b><small>${esc(statusNames[o.status])}</small></span></button>`).join("")}</div>`
+        ? `<div class="history-list">${list.map((o) => `<button data-action="receipt" data-id="${o.number}"><span><b>Заказ № ${orderNumber(o)}</b><small>${dateText(o.date)} · ${esc(o.slot)}</small><small>${esc(orderCampus(o).address)}</small></span><span><b>${o.total} ₽</b><small>${esc(statusNames[o.status])}</small>${cellLabel(o) ? `<small>${esc(cellLabel(o))}</small>` : ""}</span></button>`).join("")}</div>`
         : `<div class="empty"><span>${icon("history", 24)}</span><h3>Здесь будут ваши заказы</h3><p>После оформления здесь появятся номер и время выдачи.</p><button class="primary" data-action="menu">В меню</button></div>`;
       show(
         "history",
@@ -1493,12 +1542,8 @@
     try {
       const list = await orders.kitchen(kitchenKey, kitchenFilter.value);
       if (version !== kitchenRevision || !isKitchen()) return;
+      scheduleOrderRefresh(list);
       $(".kitchen-filter").hidden = false;
-      const actions = {
-        received: "Начать готовить",
-        preparing: "Готов к выдаче",
-        ready: "Выдать заказ",
-      };
       box.innerHTML =
         (orders.local
           ? '<p class="body-copy">Заказы, оформленные в этом браузере.</p>'
@@ -1511,7 +1556,7 @@
           ? list
               .map(
                 (o) =>
-                  `<article><p class="kitchen-campus-name">${icon("pin", 14)} ${esc(orderCampus(o).address)}</p><h2>№ ${numberLabel(o.number)} · ${esc(o.slot)}</h2><small>${dateText(o.date)} · ${esc(statusNames[o.status])}</small><ul>${o.lines.map((l) => `<li>${esc(l.name)} × ${l.qty}<br><small>${esc(l.details)}</small></li>`).join("")}</ul>${actions[o.status] ? `<button class="primary" data-action="advance" data-number="${o.number}" data-status="${esc(o.status)}">${actions[o.status]}</button>` : ""}</article>`,
+                  `<article><p class="kitchen-campus-name">${icon("pin", 14)} ${esc(orderCampus(o).address)}</p><h2>№ ${orderNumber(o)} · ${esc(o.slot)}</h2><small>${dateText(o.date)} · ${esc(statusNames[o.status])}</small>${cellLabel(o) ? `<p><strong>${esc(cellLabel(o))}</strong></p>` : ""}<ul>${o.lines.map((l) => `<li>${esc(l.name)} × ${l.qty}<br><small>${esc(l.details)}</small></li>`).join("")}</ul>${o.status === "ready" ? `<button class="primary" data-action="advance" data-number="${o.number}" data-status="ready">Выдать заказ</button>` : ""}</article>`,
               )
               .join("")
           : '<p class="quiet">Новые заказы появятся здесь.</p>');
@@ -1835,7 +1880,7 @@
         repeatOrder(true);
         break;
       case "back-receipt":
-        renderReceipt(receipt);
+        openReceipt(receipt);
         break;
       case "submit":
         await checkout();
@@ -1845,7 +1890,7 @@
         break;
       case "receipt": {
         const o = history.find((o) => o.number === Number(id));
-        if (o) renderReceipt(o);
+        if (o) openReceipt(o);
         break;
       }
       case "close":

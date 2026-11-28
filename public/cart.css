@@ -106,18 +106,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  column-gap: 12px;
-  padding: 9px 16px;
+  gap: 8px;
+  padding: 9px 12px;
+  white-space: nowrap;
 }
 .cart-date,
 .cart-slot {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
 }
 .cart-date {
   color: var(--navy);
+}
+.cart-slot {
+  margin-inline-start: auto;
 }
 .cart-date span {
   display: grid;
@@ -152,7 +155,7 @@
 .cart-times {
   position: fixed;
   inset: auto;
-  width: 7.5rem;
+  width: 10.5rem;
   margin: 0;
   padding: 4px;
   overflow-y: auto;
@@ -347,6 +350,10 @@
     padding-left: max(var(--cart-pad), env(safe-area-inset-left));
     padding-right: max(var(--cart-pad), env(safe-area-inset-right));
   }
+}
+@media (max-width: 360px) {
+  .cart-date > svg { display: none; }
+  .cart-schedule { padding-inline: 8px; }
 }
 @media (max-height: 380px) {
   .sheet.cart-sheet { overflow-y: auto; }

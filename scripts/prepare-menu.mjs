@@ -15,10 +15,15 @@ const ids = new Set(
 const photos = {};
 const backdrops = [];
 const photoDirectory = join(root, "public/assets/food");
-const heroPhotos = (await readdir(join(root, "public/assets/hero")))
-  .filter((file) => file.endsWith(".webp"))
-  .map((file) => file.slice(0, -5))
-  .sort();
+async function listHeroPhotos(directory) {
+  return (await readdir(directory))
+    .filter((file) => file.endsWith(".webp"))
+    .map((file) => file.slice(0, -5))
+    .sort();
+}
+const heroDirectory = join(root, "public/assets/hero");
+const heroPhotos = await listHeroPhotos(heroDirectory);
+const mobileHeroPhotos = await listHeroPhotos(join(heroDirectory, "mobile"));
 for (const special of specials) {
   ids.add(special.id);
 }
@@ -50,7 +55,8 @@ await build({
       'export {default as menu} from "./data/menu.json"; export * from "./lib/menu.ts";' +
       "export const photos = " +
       JSON.stringify(photos) + "; export const heroPhotos = " +
-      JSON.stringify(heroPhotos) + ";",
+      JSON.stringify(heroPhotos) + "; export const mobileHeroPhotos = " +
+      JSON.stringify(mobileHeroPhotos) + ";",
     resolveDir: root,
     sourcefile: "catalogue.js",
   },

@@ -1,4 +1,5 @@
 export { campuses, defaultCampus, findCampus } from "./campuses";
+export { cellsFullMessage, orderCodesFullMessage, firstFreeCell, pickupCellCount, orderProgress, readyAfter } from "./order-progress";
 export { catalogForDay, dateForMenu, dayForDate, menuDatesForCampus } from "./menu-calendar";
 
 export type Category = { id: string; name: string };
@@ -34,19 +35,44 @@ export type OrderLine = Line & { name: string; price: number; details: string };
 export type Receipt = {
   campusId: string;
   number: number;
+  pickupCode?: string | null;
+  pickupCell: number | null;
+  nextChangeIn: number | null;
   date: string;
   slot: string;
   lines: OrderLine[];
   total: number;
   status: string;
 };
-export const slots = Array.from({ length: 19 }, (_, i) => {
-  const minute = 11 * 60 + 30 + i * 15;
+const pickupLetters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
+export function choosePickupCode(orders: ReadonlyArray<{ pickupCode?: string | null }>) {
+  const taken = new Set(orders.map((order) => order.pickupCode));
+  const count = pickupLetters.length * 90;
+  const start = crypto.getRandomValues(new Uint32Array(1))[0] % count;
+  for (let offset = 0; offset < count; offset++) {
+    const index = (start + offset) % count;
+    const code = pickupLetters[Math.floor(index / 90)] + "-" + (10 + index % 90);
+    if (!taken.has(code)) return code;
+  }
+  return null;
+}
+function clockTime(minute: number) {
   return (
     String(Math.floor(minute / 60)).padStart(2, "0") +
     ":" +
     String(minute % 60).padStart(2, "0")
   );
+}
+const slotMinutes = 15;
+export const maxOrdersPerSlot = 2;
+export const slotLimitMessage = `У вас уже есть ${maxOrdersPerSlot} заказа на это время. Выберите другой интервал.`;
+// Earlier receipts stored only the start of the pickup interval.
+export function slotStart(slot: string) {
+  return slot.split("–", 1)[0];
+}
+export const slots = Array.from({ length: 19 }, (_, i) => {
+  const start = 11 * 60 + 30 + i * slotMinutes;
+  return `${clockTime(start)}–${clockTime(start + slotMinutes)}`;
 });
 export const featured = [
   "borscht",
@@ -75,7 +101,7 @@ export const statusNames: Record<string, string> = {
   received: "Принят",
   preparing: "Готовится",
   ready: "Готов к выдаче",
-  collected: "Выдан",
+  collected: "Выдано",
 };
 export function lineKey(line: Line) {
   return [line.id, ...line.choices].join("|");
