@@ -2454,18 +2454,37 @@ body:has(#customer:not([hidden])) {
     background-color: var(--bg);
   }
   @supports (-webkit-touch-callout: none) {
+    body:has(#customer:not([hidden])) {
+      /* The iPhone scroll-edge effect extends below the status icons. Keep
+         this area solid and start the menu's scrollport at its lower edge. */
+      --menu-top-inset: calc(env(safe-area-inset-top, 0px) + 36px);
+      overflow: hidden;
+    }
     body:has(#customer:not([hidden])) > .status-bar-surface {
-      /* WebKit samples fixed backgrounds taller than 10px. Clipping to empty
-         text supplies the status bar color without painting over the photo. */
       display: block;
       position: fixed;
       inset: 0 0 auto;
-      z-index: 3;
-      height: 11px;
+      height: var(--menu-top-inset);
       background-color: inherit;
-      -webkit-background-clip: text;
-      background-clip: text;
       pointer-events: none;
+    }
+    #customer {
+      position: fixed;
+      inset: var(--menu-top-inset) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+    }
+    body:has(.sheet[open]) #customer {
+      overflow-y: hidden;
+    }
+    .feature-deck {
+      --safe-top: 0px;
+    }
+    .categories {
+      top: 0;
+    }
+    .food-section h3 {
+      scroll-margin-top: 64px;
     }
   }
   .feature-slide::before {
