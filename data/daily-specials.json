@@ -1,0 +1,62 @@
+[
+  {
+    "id": "cream-soup-yellow-lentils",
+    "name": "Крем-суп из жёлтой чечевицы с куркумой",
+    "category": "soups",
+    "photoId": "sup-pyure-ovoshchnoy",
+    "price": 95, "weight": "250", "unit": "г",
+    "ingredients": "чечевица жёлтая, картофель, морковь, репчатый лук, растительное масло, петрушка, куркума, соль",
+    "allergens": [],
+    "nutrition": { "protein": 8.2, "fat": 4.5, "carbs": 25.6 }
+  },
+  {
+    "id": "chicken-mustard-cream",
+    "name": "Курица в сливочно-горчичном соусе с укропом",
+    "category": "mains",
+    "photoId": "kuritsa-v-slivochnom-souse",
+    "price": 185, "weight": "160", "unit": "г",
+    "ingredients": "куриное филе, сливки, репчатый лук, горчичный порошок, укроп, растительное масло, соль",
+    "allergens": ["Молоко", "Горчица"],
+    "nutrition": { "protein": 24.8, "fat": 9.1, "carbs": 3.6 }
+  },
+  {
+    "id": "buckwheat-mushrooms-thyme",
+    "name": "Гречка с шампиньонами и тимьяном",
+    "category": "sides",
+    "photoId": "grechka-s-gribami",
+    "price": 75, "weight": "150", "unit": "г",
+    "ingredients": "гречневая крупа, шампиньоны, репчатый лук, растительное масло, тимьян, соль",
+    "allergens": [],
+    "nutrition": { "protein": 5.6, "fat": 4.2, "carbs": 23.8 }
+  },
+  {
+    "id": "beet-salad-horseradish",
+    "name": "Свекольный салат с огурцом и хреном",
+    "category": "salads",
+    "photoId": "salat-iz-zapechennoy-svekly-s-ogurtsom",
+    "price": 78, "weight": "100", "unit": "г",
+    "ingredients": "запечённая свёкла, свежий огурец, тёртый хрен, укроп, подсолнечное масло, лимонный сок, соль",
+    "allergens": [],
+    "nutrition": { "protein": 1.4, "fat": 3.8, "carbs": 7.9 }
+  },
+  {
+    "id": "pumpkin-apricot-pilaf",
+    "name": "Плов с тыквой, курагой и зирой",
+    "category": "mains",
+    "photoId": "plov-s-tykvoy-i-ovoshchami",
+    "price": 125, "weight": "200", "unit": "г",
+    "ingredients": "рис, тыква, морковь, курага без консервантов, репчатый лук, растительное масло, зира, соль",
+    "allergens": [],
+    "nutrition": { "protein": 4.3, "fat": 5.7, "carbs": 43.2 }
+  },
+  {
+    "id": "lemon-curd-blini",
+    "name": "Блинчики с творогом и лимонной цедрой",
+    "category": "breakfast",
+    "photoId": "bliny-s-tvorogom",
+    "price": 98, "weight": "120", "unit": "г",
+    "ingredients": "творог, молоко, пшеничная мука, яйцо, сахар, лимонная цедра, растительное масло, сахарная пудра, соль",
+    "allergens": ["Молоко", "Глютен", "Яйца"],
+    "nutrition": { "protein": 9.3, "fat": 7.1, "carbs": 23.6 }
+  }
+]

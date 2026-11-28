@@ -10,13 +10,18 @@
     />
     <title>Столовка · Столовые ВШЭ</title>
     <link rel="icon" href="./public/favicon.svg" />
-    <link rel="stylesheet" href="./public/styles.css" />
-    <link rel="stylesheet" href="./public/food-backdrops.css" />
-    <link rel="stylesheet" href="./public/mix.css" />
-    <link rel="stylesheet" href="./public/motion.css" />
-    <script defer src="./public/menu.js"></script>
-    <script defer src="./public/orders.js"></script>
-    <script defer src="./public/app.js"></script>
+    <link rel="stylesheet" href="./public/styles.css?v=breakfast-hero" />
+    <link rel="stylesheet" href="./public/food-backdrops.css?v=menu-photos" />
+    <link rel="stylesheet" href="./public/mix.css?v=campus-menus" />
+    <link rel="stylesheet" href="./public/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="./public/campuses.css?v=dish-handle" />
+    <link rel="stylesheet" href="./public/cart.css?v=swipe-handle" />
+    <link rel="stylesheet" href="./public/motion.css?v=swipe-handle" />
+    <script defer src="./public/menu.js?v=shabolovka-menu"></script>
+    <script defer src="./public/orders.js?v=campus-menu"></script>
+    <script defer src="./public/vendor/leaflet/leaflet.js"></script>
+    <script defer src="./public/campus-map.js"></script>
+    <script defer src="./public/app.js?v=swipe-handle"></script>
   </head>
   <body>
     <svg
@@ -28,7 +33,10 @@
       <defs>
 <symbol id="i-pin" data-uicon="fi-rr-map-marker" viewBox="-0.75 -0.75 25.5 25.5"><g><path d="M11.9989 12C12.79 12 13.5634 11.7654 14.2211 11.3259C14.8789 10.8864 15.3916 10.2616 15.6944 9.53073C15.9971 8.79983 16.0763 7.99556 15.922 7.21964C15.7677 6.44371 15.3867 5.73098 14.8273 5.17157C14.2679 4.61216 13.5552 4.2312 12.7792 4.07686C12.0033 3.92252 11.199 4.00173 10.4681 4.30448C9.73723 4.60723 9.11251 5.11992 8.67299 5.77772C8.23346 6.43552 7.99887 7.20887 7.99887 8C7.99887 9.06087 8.42029 10.0783 9.17044 10.8284C9.92058 11.5786 10.938 12 11.9989 12ZM11.9989 6C12.3944 6 12.7811 6.1173 13.11 6.33706C13.4389 6.55682 13.6953 6.86918 13.8466 7.23463C13.998 7.60009 14.0376 8.00222 13.9604 8.39018C13.8833 8.77814 13.6928 9.13451 13.4131 9.41421C13.1334 9.69392 12.777 9.8844 12.389 9.96157C12.0011 10.0387 11.599 9.99913 11.2335 9.84776C10.868 9.69638 10.5557 9.44004 10.3359 9.11114C10.1162 8.78224 9.99887 8.39556 9.99887 8C9.99887 7.46957 10.2096 6.96086 10.5847 6.58579C10.9597 6.21071 11.4684 6 11.9989 6ZM20.6589 9.157L19.9399 8.918C20.0693 7.79792 19.9604 6.66315 19.6205 5.58809C19.2805 4.51302 18.7172 3.52196 17.9674 2.67989C17.2175 1.83782 16.2982 1.16376 15.2696 0.701913C14.241 0.240067 13.1264 0.000867481 11.9989 0C10.8566 0.000440969 9.72774 0.245694 8.68828 0.719235C7.64882 1.19278 6.72293 1.8836 5.97299 2.74518C5.22305 3.60675 4.66648 4.61905 4.34078 5.71387C4.01508 6.80869 3.92781 7.96061 4.08487 9.092C3.1279 9.27043 2.24299 9.72192 1.53687 10.392C1.04804 10.8567 0.659435 11.4166 0.394944 12.037C0.130453 12.6575 -0.00433556 13.3255 -0.00113448 14V18.075C0.000967117 19.1563 0.352657 20.208 1.00146 21.0731C1.65025 21.9381 2.56138 22.5702 3.59887 22.875L6.46887 23.775C6.95093 23.925 7.453 24.0009 7.95787 24C8.41586 23.9994 8.87166 23.9368 9.31287 23.814L15.0929 22.104C15.6078 21.9635 16.151 21.9635 16.6659 22.104L19.0529 22.904C19.6412 23.0472 20.2543 23.055 20.846 22.9267C21.4378 22.7985 21.9927 22.5376 22.4689 22.1637C22.9452 21.7898 23.3303 21.3127 23.5953 20.7683C23.8604 20.2239 23.9983 19.6265 23.9989 19.021V13.872C23.9966 12.8374 23.6744 11.8288 23.0764 10.9845C22.4785 10.1402 21.6341 9.50155 20.6589 9.156V9.157ZM7.75687 3.762C8.31312 3.20349 8.9742 2.76032 9.70215 2.45793C10.4301 2.15554 11.2106 1.99988 11.9989 1.99988C12.7871 1.99988 13.5676 2.15554 14.2956 2.45793C15.0235 2.76032 15.6846 3.20349 16.2409 3.762C17.363 4.89114 17.9938 6.41782 17.9958 8.00974C17.9979 9.60166 17.3711 11.13 16.2519 12.262L12.6989 15.717C12.5134 15.8988 12.2641 16.0007 12.0044 16.0007C11.7447 16.0007 11.4953 15.8988 11.3099 15.717L7.75687 12.277C6.63234 11.1454 6.00117 9.61484 6.00117 8.0195C6.00117 6.42416 6.63234 4.89361 7.75687 3.762V3.762ZM21.9989 19.021C21.9995 19.3239 21.931 19.6229 21.7986 19.8953C21.6662 20.1677 21.4734 20.4063 21.2349 20.593C21.0095 20.7742 20.7469 20.9035 20.4659 20.9718C20.1849 21.0401 19.8923 21.0456 19.6089 20.988L17.2639 20.2C16.3769 19.9452 15.4368 19.9396 14.5469 20.184L8.76287 21.892C8.20714 22.0453 7.61902 22.0352 7.06887 21.863L4.17487 20.963C3.54852 20.7819 2.99782 20.4025 2.60546 19.8817C2.2131 19.361 2.00025 18.727 1.99887 18.075V14C1.99662 13.5958 2.07707 13.1954 2.23529 12.8234C2.3935 12.4514 2.62613 12.1157 2.91887 11.837C3.37712 11.4003 3.96088 11.1184 4.58787 11.031C4.99097 12.0302 5.59125 12.9379 6.35287 13.7L9.91987 17.153C10.4774 17.6989 11.2266 18.0046 12.0069 18.0046C12.7871 18.0046 13.5364 17.6989 14.0939 17.153L17.6569 13.69C18.4546 12.889 19.0727 11.9274 19.4699 10.869L20.0069 11.047C20.5892 11.2557 21.093 11.639 21.4495 12.1445C21.806 12.6501 21.9979 13.2534 21.9989 13.872V19.021Z" fill="currentColor"></path></g></symbol>
 <symbol id="i-down" data-uicon="fi-rr-angle-small-down" viewBox="4.4 7.2 15.2 8.6"><path d="M18.7099 8.20998C18.6169 8.11625 18.5063 8.04186 18.3845 7.99109C18.2626 7.94032 18.1319 7.91418 17.9999 7.91418C17.8679 7.91418 17.7372 7.94032 17.6153 7.99109C17.4934 8.04186 17.3828 8.11625 17.2899 8.20998L12.7099 12.79C12.6169 12.8837 12.5063 12.9581 12.3845 13.0089C12.2626 13.0596 12.1319 13.0858 11.9999 13.0858C11.8679 13.0858 11.7372 13.0596 11.6153 13.0089C11.4934 12.9581 11.3828 12.8837 11.2899 12.79L6.70988 8.20998C6.61691 8.11625 6.50631 8.04186 6.38445 7.99109C6.26259 7.94032 6.13189 7.91418 5.99988 7.91418C5.86787 7.91418 5.73716 7.94032 5.6153 7.99109C5.49344 8.04186 5.38284 8.11625 5.28988 8.20998C5.10363 8.39734 4.99908 8.6508 4.99908 8.91498C4.99908 9.17917 5.10363 9.43262 5.28988 9.61998L9.87988 14.21C10.4424 14.7718 11.2049 15.0873 11.9999 15.0873C12.7949 15.0873 13.5574 14.7718 14.1199 14.21L18.7099 9.61998C18.8961 9.43262 19.0007 9.17917 19.0007 8.91498C19.0007 8.6508 18.8961 8.39734 18.7099 8.20998V8.20998Z" fill="currentColor"></path></symbol>
-<symbol id="i-heart" data-uicon="fi-rr-heart" viewBox="-0.75 -0.75 25.5 25.5"><g><path d="M17.5 1.9165C16.3739 1.93402 15.2724 2.24836 14.3067 2.82778C13.341 3.40719 12.5453 4.23117 12 5.2165C11.4546 4.23117 10.6589 3.40719 9.6932 2.82778C8.7275 2.24836 7.62601 1.93402 6.49996 1.9165C4.7049 1.99449 3.01366 2.77976 1.79574 4.10074C0.577818 5.42171 -0.0677922 7.17103 -4.17093e-05 8.9665C-4.17093e-05 13.5135 4.78596 18.4795 8.79996 21.8465C9.69618 22.5996 10.8293 23.0125 12 23.0125C13.1706 23.0125 14.3037 22.5996 15.2 21.8465C19.214 18.4795 24 13.5135 24 8.9665C24.0677 7.17103 23.4221 5.42171 22.2042 4.10074C20.9863 2.77976 19.295 1.99449 17.5 1.9165ZM13.915 20.3165C13.3789 20.7679 12.7007 21.0154 12 21.0154C11.2992 21.0154 10.621 20.7679 10.085 20.3165C4.94696 16.0055 1.99996 11.8695 1.99996 8.9665C1.9316 7.70122 2.36632 6.46023 3.20932 5.5142C4.05232 4.56817 5.23519 3.99385 6.49996 3.9165C7.76472 3.99385 8.9476 4.56817 9.7906 5.5142C10.6336 6.46023 11.0683 7.70122 11 8.9665C11 9.23172 11.1053 9.48607 11.2929 9.67361C11.4804 9.86115 11.7347 9.9665 12 9.9665C12.2652 9.9665 12.5195 9.86115 12.7071 9.67361C12.8946 9.48607 13 9.23172 13 8.9665C12.9316 7.70122 13.3663 6.46023 14.2093 5.5142C15.0523 4.56817 16.2352 3.99385 17.5 3.9165C18.7647 3.99385 19.9476 4.56817 20.7906 5.5142C21.6336 6.46023 22.0683 7.70122 22 8.9665C22 11.8695 19.053 16.0055 13.915 20.3125V20.3165Z" fill="currentColor"></path></g></symbol>
+<symbol id="i-heart" data-uicon="fi-rr-heart" viewBox="-0.75 -0.75 25.5 25.5">
+  <path d="M17.5 1.9165C16.3739 1.93402 15.2724 2.24836 14.3067 2.82778C13.341 3.40719 12.5453 4.23117 12 5.2165C11.4546 4.23117 10.6589 3.40719 9.6932 2.82778C8.7275 2.24836 7.62601 1.93402 6.49996 1.9165C4.7049 1.99449 3.01366 2.77976 1.79574 4.10074C0.577818 5.42171 -0.0677922 7.17103 -4.17093e-05 8.9665C-4.17093e-05 13.5135 4.78596 18.4795 8.79996 21.8465C9.69618 22.5996 10.8293 23.0125 12 23.0125C13.1706 23.0125 14.3037 22.5996 15.2 21.8465C19.214 18.4795 24 13.5135 24 8.9665C24.0677 7.17103 23.4221 5.42171 22.2042 4.10074C20.9863 2.77976 19.295 1.99449 17.5 1.9165Z" fill="var(--heart-fill, none)"></path>
+  <g><path d="M17.5 1.9165C16.3739 1.93402 15.2724 2.24836 14.3067 2.82778C13.341 3.40719 12.5453 4.23117 12 5.2165C11.4546 4.23117 10.6589 3.40719 9.6932 2.82778C8.7275 2.24836 7.62601 1.93402 6.49996 1.9165C4.7049 1.99449 3.01366 2.77976 1.79574 4.10074C0.577818 5.42171 -0.0677922 7.17103 -4.17093e-05 8.9665C-4.17093e-05 13.5135 4.78596 18.4795 8.79996 21.8465C9.69618 22.5996 10.8293 23.0125 12 23.0125C13.1706 23.0125 14.3037 22.5996 15.2 21.8465C19.214 18.4795 24 13.5135 24 8.9665C24.0677 7.17103 23.4221 5.42171 22.2042 4.10074C20.9863 2.77976 19.295 1.99449 17.5 1.9165ZM13.915 20.3165C13.3789 20.7679 12.7007 21.0154 12 21.0154C11.2992 21.0154 10.621 20.7679 10.085 20.3165C4.94696 16.0055 1.99996 11.8695 1.99996 8.9665C1.9316 7.70122 2.36632 6.46023 3.20932 5.5142C4.05232 4.56817 5.23519 3.99385 6.49996 3.9165C7.76472 3.99385 8.9476 4.56817 9.7906 5.5142C10.6336 6.46023 11.0683 7.70122 11 8.9665C11 9.23172 11.1053 9.48607 11.2929 9.67361C11.4804 9.86115 11.7347 9.9665 12 9.9665C12.2652 9.9665 12.5195 9.86115 12.7071 9.67361C12.8946 9.48607 13 9.23172 13 8.9665C12.9316 7.70122 13.3663 6.46023 14.2093 5.5142C15.0523 4.56817 16.2352 3.99385 17.5 3.9165C18.7647 3.99385 19.9476 4.56817 20.7906 5.5142C21.6336 6.46023 22.0683 7.70122 22 8.9665C22 11.8695 19.053 16.0055 13.915 20.3125V20.3165Z" fill="currentColor"></path></g>
+</symbol>
 <symbol id="i-bag" data-uicon="fi-rr-shopping-bag" viewBox="-0.75 -0.75 25.5 25.5"><g><path d="M21 6H18C18 4.4087 17.3679 2.88258 16.2426 1.75736C15.1174 0.632141 13.5913 0 12 0C10.4087 0 8.88258 0.632141 7.75736 1.75736C6.63214 2.88258 6 4.4087 6 6H3C2.20435 6 1.44129 6.31607 0.87868 6.87868C0.31607 7.44129 0 8.20435 0 9L0 19C0.00158786 20.3256 0.528882 21.5964 1.46622 22.5338C2.40356 23.4711 3.67441 23.9984 5 24H19C20.3256 23.9984 21.5964 23.4711 22.5338 22.5338C23.4711 21.5964 23.9984 20.3256 24 19V9C24 8.20435 23.6839 7.44129 23.1213 6.87868C22.5587 6.31607 21.7956 6 21 6ZM12 2C13.0609 2 14.0783 2.42143 14.8284 3.17157C15.5786 3.92172 16 4.93913 16 6H8C8 4.93913 8.42143 3.92172 9.17157 3.17157C9.92172 2.42143 10.9391 2 12 2V2ZM22 19C22 19.7956 21.6839 20.5587 21.1213 21.1213C20.5587 21.6839 19.7956 22 19 22H5C4.20435 22 3.44129 21.6839 2.87868 21.1213C2.31607 20.5587 2 19.7956 2 19V9C2 8.73478 2.10536 8.48043 2.29289 8.29289C2.48043 8.10536 2.73478 8 3 8H6V10C6 10.2652 6.10536 10.5196 6.29289 10.7071C6.48043 10.8946 6.73478 11 7 11C7.26522 11 7.51957 10.8946 7.70711 10.7071C7.89464 10.5196 8 10.2652 8 10V8H16V10C16 10.2652 16.1054 10.5196 16.2929 10.7071C16.4804 10.8946 16.7348 11 17 11C17.2652 11 17.5196 10.8946 17.7071 10.7071C17.8946 10.5196 18 10.2652 18 10V8H21C21.2652 8 21.5196 8.10536 21.7071 8.29289C21.8946 8.48043 22 8.73478 22 9V19Z" fill="currentColor"></path></g></symbol>
 <symbol id="i-utensils" data-uicon="fi-rr-utensils" viewBox="-0.75 -0.75 25.5 25.5"><path d="M11.9999 1V7C11.9984 8.1522 11.5998 9.26868 10.8712 10.1613C10.1425 11.0538 9.12847 11.6679 7.99988 11.9V23C7.99988 23.2652 7.89452 23.5196 7.70698 23.7071C7.51945 23.8946 7.26509 24 6.99988 24C6.73466 24 6.48031 23.8946 6.29277 23.7071C6.10524 23.5196 5.99988 23.2652 5.99988 23V11.9C4.87129 11.6679 3.85722 11.0538 3.1286 10.1613C2.39997 9.26868 2.00133 8.1522 1.99988 7V1C1.99988 0.734784 2.10523 0.48043 2.29277 0.292893C2.48031 0.105357 2.73466 0 2.99988 0C3.26509 0 3.51945 0.105357 3.70698 0.292893C3.89452 0.48043 3.99988 0.734784 3.99988 1V7C4.00244 7.61826 4.19596 8.22063 4.55397 8.7247C4.91197 9.22877 5.41697 9.60992 5.99988 9.816V1C5.99988 0.734784 6.10524 0.48043 6.29277 0.292893C6.48031 0.105357 6.73466 0 6.99988 0C7.26509 0 7.51945 0.105357 7.70698 0.292893C7.89452 0.48043 7.99988 0.734784 7.99988 1V9.816C8.58279 9.60992 9.08779 9.22877 9.44579 8.7247C9.80379 8.22063 9.99731 7.61826 9.99988 7V1C9.99988 0.734784 10.1052 0.48043 10.2928 0.292893C10.4803 0.105357 10.7347 0 10.9999 0C11.2651 0 11.5194 0.105357 11.707 0.292893C11.8945 0.48043 11.9999 0.734784 11.9999 1V1ZM21.9999 10C21.9551 11.9004 21.4823 13.7663 20.6167 15.4587C19.751 17.1512 18.5147 18.6265 16.9999 19.775V23C16.9999 23.2652 16.8945 23.5196 16.707 23.7071C16.5194 23.8946 16.2651 24 15.9999 24C15.7347 24 15.4803 23.8946 15.2928 23.7071C15.1052 23.5196 14.9999 23.2652 14.9999 23V2C14.9909 1.62426 15.0936 1.25431 15.2949 0.936929C15.4962 0.619551 15.7871 0.369011 16.1309 0.217C16.5257 0.0563652 16.9588 0.0142302 17.3772 0.0957442C17.7956 0.177258 18.1812 0.378891 18.4869 0.676C20.8062 3.22095 22.0633 6.5573 21.9999 10V10ZM19.9999 10C20.0282 7.07215 18.9578 4.24008 16.9999 2.063V17.07C18.874 15.1882 19.9488 12.6553 19.9999 10Z" fill="currentColor"></path></symbol>
 <symbol id="i-calendar" data-uicon="fi-rr-calendar" viewBox="-0.75 -0.75 25.5 25.5"><g><path d="M19 2H18V1C18 0.734784 17.8946 0.48043 17.7071 0.292893C17.5196 0.105357 17.2652 0 17 0C16.7348 0 16.4804 0.105357 16.2929 0.292893C16.1054 0.48043 16 0.734784 16 1V2H8V1C8 0.734784 7.89464 0.48043 7.70711 0.292893C7.51957 0.105357 7.26522 0 7 0C6.73478 0 6.48043 0.105357 6.29289 0.292893C6.10536 0.48043 6 0.734784 6 1V2H5C3.67441 2.00159 2.40356 2.52888 1.46622 3.46622C0.528882 4.40356 0.00158786 5.67441 0 7L0 19C0.00158786 20.3256 0.528882 21.5964 1.46622 22.5338C2.40356 23.4711 3.67441 23.9984 5 24H19C20.3256 23.9984 21.5964 23.4711 22.5338 22.5338C23.4711 21.5964 23.9984 20.3256 24 19V7C23.9984 5.67441 23.4711 4.40356 22.5338 3.46622C21.5964 2.52888 20.3256 2.00159 19 2V2ZM2 7C2 6.20435 2.31607 5.44129 2.87868 4.87868C3.44129 4.31607 4.20435 4 5 4H19C19.7956 4 20.5587 4.31607 21.1213 4.87868C21.6839 5.44129 22 6.20435 22 7V8H2V7ZM19 22H5C4.20435 22 3.44129 21.6839 2.87868 21.1213C2.31607 20.5587 2 19.7956 2 19V10H22V19C22 19.7956 21.6839 20.5587 21.1213 21.1213C20.5587 21.6839 19.7956 22 19 22Z" fill="currentColor"></path><path d="M12 16.5C12.8284 16.5 13.5 15.8284 13.5 15C13.5 14.1716 12.8284 13.5 12 13.5C11.1716 13.5 10.5 14.1716 10.5 15C10.5 15.8284 11.1716 16.5 12 16.5Z" fill="currentColor"></path><path d="M6.99982 16.5C7.82824 16.5 8.49982 15.8284 8.49982 15C8.49982 14.1716 7.82824 13.5 6.99982 13.5C6.17139 13.5 5.49982 14.1716 5.49982 15C5.49982 15.8284 6.17139 16.5 6.99982 16.5Z" fill="currentColor"></path><path d="M17.0001 16.5C17.8285 16.5 18.5001 15.8284 18.5001 15C18.5001 14.1716 17.8285 13.5 17.0001 13.5C16.1717 13.5 15.5001 14.1716 15.5001 15C15.5001 15.8284 16.1717 16.5 17.0001 16.5Z" fill="currentColor"></path></g></symbol>
@@ -55,68 +63,84 @@
 </defs>
     </svg>
     <div id="customer">
-      <header class="mast">
-        <div class="wrap header-inner">
-          <button
-            class="brand-link"
-            data-action="home"
-            aria-label="Столовка — на главную"
-          >
-            <span class="brand"
-              ><img
-                src="./public/favicon.svg"
-                width="39"
-                height="39"
-                alt=""
-              /><span>Столовка</span></span
-            >
-          </button>
-          <button class="location-link campus-trigger" data-action="location" aria-haspopup="dialog">
-            <i data-icon="pin" data-size="18"></i><span class="campus-label"><small>Корпус</small><strong data-campus-title>Мясницкая, 20</strong></span><i data-icon="down" data-size="12"></i>
-          </button>
-          <nav aria-label="Разделы приложения">
-            <button class="nav-link current" data-action="menu">Меню</button
-            ><button class="nav-link" data-action="history">Мои заказы</button>
-          </nav>
-          <div class="header-actions">
-            <button
-              class="header-heart"
-              data-action="favorites"
-              aria-label="Избранное"
-            >
-              <i data-icon="heart" data-size="20"></i>
+      <main>
+        <div class="feature-deck">
+          <div class="feature-nav wrap">
+            <button class="feature-location" data-action="location" aria-haspopup="dialog">
+              <span><i data-icon="pin" data-size="17"></i><strong data-campus-title>Мясницкая, 20</strong><i data-icon="down" data-size="10"></i></span>
+              <small>Сменить корпус</small>
             </button>
-            <button class="cart-button" data-action="cart" aria-label="Корзина">
-              <i data-icon="bag"></i><span>Корзина</span
-              ><b id="cart-count">0</b>
+          </div>
+          <div class="meal-highlights" id="highlights" role="region" aria-label="Предложения дня">
+            <section class="feature-slide lunch-feature" aria-labelledby="lunch-title">
+              <img class="feature-photo" src="./public/assets/hero/fix.webp" width="1500" height="1835" fetchpriority="high" alt="">
+              <div class="feature-copy wrap">
+                <h1 class="lunch-title" id="lunch-title">Комплекс «Фикс»</h1>
+                <button class="feature-price" data-action="set" data-id="fix" aria-label="Собрать комплекс «Фикс» за 280 ₽">280 ₽</button>
+              </div>
+            </section>
+            <section class="feature-slide lunch-feature mix-feature" aria-labelledby="mix-title">
+              <img class="feature-photo" src="./public/assets/hero/mix.webp?v=violet" width="1134" height="1387" loading="lazy" alt="">
+              <div class="feature-copy wrap">
+                <h2 class="lunch-title" id="mix-title">Комплекс «Микс»</h2>
+                <button class="feature-price" data-action="set" data-id="mix" aria-label="Собрать комплекс «Микс» за 350 ₽">350 ₽</button>
+              </div>
+            </section>
+            <section class="feature-slide daily-feature" aria-labelledby="pick-name">
+              <img class="feature-photo" id="pick-photo" width="1500" height="1835" alt="">
+              <div class="feature-copy wrap">
+                <div class="feature-heading"><p id="pick-category"></p><h2 id="pick-name"></h2></div>
+                <button class="feature-price" id="daily-pick" data-action="dish"></button>
+              </div>
+            </section>
+            <section class="feature-slide breakfast-feature" aria-labelledby="breakfast-title">
+              <img class="feature-photo" src="./public/assets/hero/breakfast.webp" width="1134" height="1387" loading="lazy" alt="Сырники с сахарной пудрой, овсяная каша с ягодами и чай">
+              <div class="feature-copy wrap">
+                <h2 class="feature-heading" id="breakfast-title">Завтраки до&nbsp;12:00</h2>
+                <button class="feature-price" data-action="all-dishes" data-id="breakfast" aria-haspopup="dialog">Меню завтраков</button>
+              </div>
+            </section>
+          </div>
+          <div class="highlight-pager" role="group" aria-label="Переключить предложение">
+            <button data-action="highlight" data-index="0" aria-label="Комплекс «Фикс»" aria-pressed="true">
+              <span class="highlight-track" aria-hidden="true"></span>
+            </button>
+            <button data-action="highlight" data-index="1" aria-label="Комплекс «Микс»" aria-pressed="false">
+              <span class="highlight-track" aria-hidden="true"></span>
+            </button>
+            <button data-action="highlight" data-index="2" aria-label="Блюдо дня" aria-pressed="false">
+              <span class="highlight-track" aria-hidden="true"></span>
+            </button>
+            <button data-action="highlight" data-index="3" aria-label="Завтраки до 12:00" aria-pressed="false">
+              <span class="highlight-track" aria-hidden="true"></span>
             </button>
           </div>
         </div>
-      </header>
-      <main class="wrap">
-        <div class="meal-highlights" id="highlights" aria-label="Предложения дня">
-        <section class="hero" aria-label="Комплексный обед">
-          <div class="hero-art" aria-hidden="true"></div>
-          <div class="hero-content">
-            <span class="hero-label">Комплекс «Фикс»</span>
-            <h1>Обед между<br />парами</h1>
-            <button class="hero-cta" data-action="set" data-id="fix">Собрать обед <span class="hero-divider" aria-hidden="true"></span><b id="set-price">280 ₽</b><i data-icon="back" data-size="14"></i></button>
+        <div class="menu-surface">
+        <section class="wrap occupancy" aria-labelledby="occupancy-title" hidden>
+          <div class="occupancy-card">
+            <h2 id="occupancy-title">Нагрузка столовой</h2>
+            <div class="occupancy-navigation">
+              <div aria-live="polite" aria-atomic="true">
+                <p id="occupancy-date"></p>
+                <p id="occupancy-hours"></p>
+              </div>
+              <div class="occupancy-days" role="group" aria-label="Переключить день">
+                <button type="button" data-day-step="-1" aria-label="Предыдущий день"><i data-icon="back" data-size="16"></i></button>
+                <button type="button" data-day-step="1" aria-label="Следующий день"><i data-icon="back" data-size="16"></i></button>
+              </div>
+            </div>
+            <div class="occupancy-plot">
+              <div class="occupancy-chart" role="group" aria-label="Примерная загрузка по часам"></div>
+              <div class="occupancy-hint" hidden aria-hidden="true">
+                <p class="occupancy-hint-label"><span></span><strong></strong></p>
+              </div>
+            </div>
           </div>
         </section>
-        <button class="daily-pick" id="daily-pick" data-action="dish" aria-label="Открыть блюдо дня">
-          <span class="pick-image"><img alt="" id="pick-photo"></span>
-          <span class="pick-copy"><span class="pick-kicker" id="pick-category"></span><strong id="pick-name"></strong><span class="pick-meta"><b id="pick-price"></b><span id="pick-portion"></span></span></span>
-        </button></div>
-        <div class="highlight-pager" role="group" aria-label="Переключить предложение">
-          <button data-action="highlight" data-index="0" aria-label="Комплекс дня" aria-pressed="true"></button>
-          <button data-action="highlight" data-index="1" aria-label="Блюдо дня" aria-pressed="false"></button>
-        </div>
-        <section class="catalog" id="menu" tabindex="-1" aria-label="Меню столовой">
+        <section class="wrap catalog" id="menu" tabindex="-1" aria-label="Меню столовой">
           <div class="catalog-heading">
-            <div class="menu-title">
-              <h2>Меню столовой</h2>
-              <span class="week-range" id="week-range" aria-live="polite"></span>
-            </div>
+            <h2>Меню столовой</h2>
             <div class="search">
               <i data-icon="search" data-size="17"></i
               ><input
@@ -129,16 +153,12 @@
               </button>
             </div>
           </div>
-          <div class="week-strip" role="group" aria-label="Календарь меню">
-            <button class="week-arrow" data-action="prev-week" aria-label="Предыдущая неделя">
-              <i data-icon="back" data-size="16"></i>
-            </button>
-            <div class="week-days" role="group" aria-label="День меню"></div>
-            <button class="week-arrow" data-action="next-week" aria-label="Следующая неделя">
-              <i data-icon="back" data-size="16"></i>
-            </button>
+          <div class="menu-date-picker" hidden>
+            <label for="menu-date">Дата меню</label>
+            <select id="menu-date"></select>
+            <span id="menu-date-source"></span>
           </div>
-          <div class="categories" aria-label="Категории блюд"></div>
+          <div class="categories" role="group" aria-label="Категории блюд"></div>
           <p class="result-info" id="result-info" role="status"></p>
           <div id="results"></div>
           <noscript
@@ -146,10 +166,11 @@
             заказ.</noscript
           >
         </section>
+        </div>
       </main>
       <nav class="mobile-nav" aria-label="Основные разделы">
         <button data-action="menu"><i data-icon="all" data-size="19"></i><span>Меню</span></button>
-        <button data-action="favorites"><i data-icon="heart" data-size="19"></i><span>Избранное</span></button>
+        <button data-action="favorites" aria-haspopup="dialog"><i data-icon="heart" data-size="19"></i><span>Избранное</span></button>
         <button data-action="history"><i data-icon="history" data-size="19"></i><span>Заказы</span></button>
         <button data-action="cart"><i data-icon="bag" data-size="19"></i><span>Корзина</span><b id="nav-qty" hidden></b></button>
       </nav>
@@ -168,6 +189,7 @@
     </main>
     <dialog class="sheet" aria-label="Подробности">
       <div class="sheet-inside">
+        <button class="sheet-handle" type="button" data-action="close" aria-label="Закрыть окно"></button>
         <button
           class="icon-button modal-close"
           data-action="close"

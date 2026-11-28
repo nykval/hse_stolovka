@@ -1,4 +1,5 @@
 export { campuses, defaultCampus, findCampus } from "./campuses";
+export { catalogForDay, dateForMenu, dayForDate, menuDatesForCampus } from "./menu-calendar";
 
 export type Category = { id: string; name: string };
 export type Dish = {
@@ -20,7 +21,9 @@ export type MealSet = {
 };
 export type Day = {
   date: string;
+  sourceDate?: string;
   weekday: string;
+  specialId?: string;
   items: Dish[];
   sets: MealSet[];
 };
@@ -115,19 +118,6 @@ export function dateText(date: string, weekday = false) {
     month: "long",
     ...(weekday ? { weekday: "short" } : {}),
   }).format(new Date(date + "T12:00:00Z"));
-}
-export function dateForMenu(menu: Menu) {
-  const moscow = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Europe/Moscow",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-  return (
-    menu.days.find((d) => d.date === moscow)?.date ??
-    menu.days.find((d) => d.date === "2026-11-27")?.date ??
-    menu.days[0].date
-  );
 }
 export function formatNutrient(n: number) {
   return n.toLocaleString("ru-RU", { maximumFractionDigits: 2 });

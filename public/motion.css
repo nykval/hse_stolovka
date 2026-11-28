@@ -1,6 +1,26 @@
+.sheet.sheet-dragging[open] {
+  transform: translateY(var(--sheet-pull));
+  transition: none;
+}
+.sheet.sheet-dragging[open]::backdrop {
+  opacity: var(--sheet-shade);
+  transition: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :root {
     --ease-out: cubic-bezier(.2, .75, .25, 1);
+  }
+
+  #campus-card {
+    --fold-duration: 300ms;
+  }
+  #campus-detail, .campus-fold-title {
+    transition: grid-template-rows var(--fold-duration) var(--ease-out),
+      opacity var(--fold-duration) var(--ease-out);
+  }
+  .campus-handle {
+    transition: row-gap var(--fold-duration) var(--ease-out);
   }
 
   .sheet {
@@ -27,7 +47,28 @@
   .sheet:not([open]), .sheet:not([open])::backdrop {
     pointer-events: none;
   }
+  .sheet.sheet-closing[open] {
+    transform: translateY(100%);
+    transition: transform 420ms cubic-bezier(.32, .08, .35, 1);
+    pointer-events: none;
+  }
+  @media (min-width: 651px) {
+    .cart-sheet.sheet-closing[open] {
+      transform: translateY(calc(50dvh + 50%));
+    }
+  }
+  .sheet.sheet-closing[open]::backdrop {
+    opacity: 0;
+    transition: opacity 420ms ease-out;
+  }
+  .sheet.sheet-closing:not([open]), .sheet.sheet-closing:not([open])::backdrop {
+    transition: none;
+  }
   @starting-style {
+    #campus-detail {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
     .sheet[open] {
       opacity: 0;
       transform: var(--sheet-offset);
@@ -39,8 +80,9 @@
 
   /* Keep the tray controls still while the user moves between steps. */
   .panel-reveal > .sheet-pad,
+  .panel-reveal > .dish-detail > .sheet-pad,
   .panel-reveal > .campus-picker,
-  .panel-reveal .mix-scroll,
+  .panel-reveal .mix-rail,
   .panel-reveal .replacement-body,
   .panel-reveal .chooser-body,
   .option-reveal > .replacement-photo,
@@ -59,47 +101,24 @@
   .menu-reveal .dish-card:nth-child(3) { animation-delay: 35ms; }
   .menu-reveal .dish-card:nth-child(4) { animation-delay: 50ms; }
 
-  .categories .selected.tab-change {
-    position: relative;
-    border-bottom-color: transparent;
-  }
-  .tab-change::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 -3px;
-    height: 3px;
-    background: var(--navy);
-    transform-origin: left;
-    animation: category-line 220ms var(--ease-out);
+  .categories button {
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
   }
 
   .count-change {
     display: inline-block;
     animation: count-pop 230ms var(--ease-out);
   }
-  .heart-button {
-    transition: color 150ms, background-color 150ms, scale 120ms;
-  }
-  .heart-button svg {
-    transition: scale 180ms var(--ease-out);
-  }
-  .heart-button.saved svg {
-    scale: 1.12;
-  }
-  :is(.primary, .secondary, .plus-button, .hero-cta, .cart-button,
+  :is(.primary, .secondary, .plus-button, .heart-button, .feature-price,
       .mix-buy, .mix-replace, .replacement-choice, .replacement-footer button,
       .stepper button, .modal-close) {
     transition: scale 130ms var(--ease-out), background-color 150ms, border-color 150ms;
   }
-  :is(.primary, .secondary, .plus-button, .hero-cta, .cart-button, .heart-button,
+  :is(.primary, .secondary, .plus-button, .feature-price, .heart-button,
       .mix-buy, .replacement-choice, .replacement-footer button,
       .stepper button, .modal-close):active:not(:disabled) {
     scale: .96;
   }
-  .highlight-pager button::after {
-    transition: width 180ms var(--ease-out), background-color 180ms;
-  }
-
   @media (max-width: 650px) {
     .sheet {
       --sheet-offset: translateY(28px);
@@ -109,10 +128,6 @@
   @keyframes content-arrive {
     from { opacity: .4; translate: 0 6px; }
     to { opacity: 1; translate: 0 0; }
-  }
-  @keyframes category-line {
-    from { transform: translateX(var(--tab-offset)) scaleX(var(--tab-scale)); }
-    to { transform: none; }
   }
   @keyframes count-pop {
     0% { opacity: .65; transform: translateY(2px) scale(.94); }

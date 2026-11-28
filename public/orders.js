@@ -64,14 +64,14 @@ const PeremenaOrders = (() => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-    const { menu, describeLine, slots, findCampus, defaultCampus } =
+    const { dayForDate, describeLine, slots, findCampus, defaultCampus } =
       PeremenaCatalog;
     const campus =
       payload.campusId === undefined
         ? defaultCampus
         : findCampus(payload.campusId);
     if (!campus) throw new Error("Выберите корпус из списка.");
-    const day = menu.days.find((d) => d.date === payload.date);
+    const day = dayForDate(payload.date, campus.id);
     const lines = day && payload.lines.map((l) => describeLine(day, l));
     if (
       !lines?.length ||

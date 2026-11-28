@@ -2,14 +2,13 @@ import { getDb } from "../db";
 import { orders } from "../db/schema";
 import { and, eq, desc } from "drizzle-orm";
 import { getChatGPTUser } from "../app/chatgpt-auth";
-import menuData from "../data/menu.json";
 import {
   defaultCampus,
+  dayForDate,
   findCampus,
   describeLine,
   slots,
   type Line,
-  type Menu,
 } from "./menu";
 
 const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
@@ -97,7 +96,7 @@ export async function postOrder(request: Request) {
   const campus =
     body.campusId === undefined ? defaultCampus : findCampus(body.campusId);
   if (!campus) return json({ error: "Выберите корпус из списка" }, 400);
-  const day = (menuData as Menu).days.find((d) => d.date === body.date);
+  const day = dayForDate(body.date, campus.id);
   if (!day) return json({ error: "Для этой даты нет меню" }, 400);
   const lines = body.lines.map((l: Line) => describeLine(day, l));
   if (lines.some((l: unknown) => !l))
